@@ -910,9 +910,9 @@
       html += section("zones", paceTableHtml(model));
     } else {
       html += section("zones",
-        '<p class="out-note">Based on 20-min time trial ≈ ' + esc(PLAN.meta.timeTrialMiles) + " mi. " +
-        "Add your race results in <strong>Paces</strong> (menu 07) for personalized paces.</p>" +
-        referenceTableHtml());
+        '<p class="out-note">' +
+        esc(PLAN.meta.timeTrialNote || "Add your race or time-trial results in Paces (menu 07) for personalized paces.") +
+        "</p>" + referenceTableHtml());
     }
 
     if (PLAN.meta.zonesNote) html += section("note", '<p class="out-note">' + esc(PLAN.meta.zonesNote) + "</p>");

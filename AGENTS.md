@@ -6,103 +6,96 @@ web app for viewing today's session and logging how it felt. Read this file, the
 
 ## What this is
 
-- **Dated 12-month progression** — Oct 1 2026 → Oct 3 2027, across six phases
-  (see below), with a down week roughly every 4th. Session content lives in the
-  workbook's **Daily Schedule** sheet and is parsed into `data/plan.*`.
-- **Lydiard conditioning + Norwegian singles** — mostly easy running, one long
-  run, weekly strides, three kettlebell-only days. Two hard days a week in
-  build/peak blocks; the light block has none. Dates outside the window fall
-  back to a repeating sun→sat A/B template, so the app can still resolve *any*
-  date.
+- **Dated Norwegian singles progression** — **Dec 14 2026 → Oct 3 2027** (294
+  days, 42 weeks, five phases), starting with a fresh-start rebuild on **Tue
+  Dec 15 2026** after four weeks off. Session content lives in the workbook's
+  **Daily Schedule** sheet and is parsed into `data/plan.*`.
+- **Goal: sub-50:00 at Bloomsday 12K (Sun May 2 2027).** St Paddy's 5 Miler was
+  removed. A **5K time trial on Sat Feb 6 2027** (down week) is the pace-setting
+  gate.
+- **Stable week once established:** 6 running days (Mon–Sat), Sunday off
+  running, 3 sub-threshold singles (Mon longest, Wed medium, Fri shortest), 3
+  easy/long runs, 3 kettlebell days (Sun A, Tue B, Thu C). No threshold or VO2
+  days; optional hill X-session on Fri 2027-04-16 replaces Q3.
+- **Build-in weeks 1–4:** 3 → 4 → 5 → 6 running days, easy first, then 1 → 2
+  sub-threshold sessions. Paces are effort-based until the 2027-02-06 TT.
 - Hosted free on GitHub Pages (static, no build). Live at
   <https://windlej.github.io/training/>.
 
-> **Sheet gotcha:** the Daily Schedule's `Day` column is mislabeled — it runs one
-> day ahead of the real weekday (e.g. a row dated 2026-10-04, a real Sunday, is
-> labeled "Mon"). The **Date** column is correct; `build_plan.py` trusts dates
-> and derives the weekday from them.
+> **Sheet gotcha:** the old Daily Schedule's `Day` column was mislabeled; the
+> parser trusts dates and derives the weekday from the date. (The rewritten
+> Dec 2026 schedule has matching weekday labels, but keep trusting dates.)
 
 ## Phases
 
 | Phase | Dates | Shape |
 |-------|-------|-------|
-| 1 Re-Entry / Reset | 2026-09-30 → 2026-11-22 | 3–4 **easy** runs, no quality. Two on-ramp weeks (~100 → 120 min/wk) at the end |
-| 2 Base Build — Singles Ramp | 2026-11-23 → 2027-01-17 | **Norwegian singles**: 4 → 6 running days, ~120 → 180 min/wk, 1 → 3 sub-threshold sessions. **No hard days at all.** Jan 17 5K TT (the sub-31 gate). Dec indoor mile dropped |
-| 3 Hills + Sharpen | 2027-01-18 → 2027-02-07 | Sub-threshold singles + hill repeats |
-| 4 5-Mile Peak | 2027-02-08 → 2027-03-07 | Goal-pace threshold/VO2, taper, **St Paddy's 5 Miler** |
-| 5 Bloomsday 12K | 2027-03-08 → 2027-05-02 | Rebuild + Doomsday Hill sessions, **Bloomsday 12K** |
-| 6 General / Half-Marathon | 2027-05-03 → 2027-10-02 | Back to the two-quality template |
+| 1 Fresh Start — Rebuild | 2026-12-14 → 2027-01-10 | Mon Dec 14 rest/prep; starts Tue Dec 15. 3 → 6 running days over 4 weeks, 0 → 2 sub-threshold sessions, all easy in week 1. 3 KB days, KB C trimmed. |
+| 2 Singles Base + 5K TT | 2027-01-11 → 2027-02-07 | First full 3-session singles week; weeks 5–7 build, week 8 down week + **5K TT Sat Feb 6** (resets paces). |
+| 3 Singles Build — Sub-50 12K | 2027-02-08 → 2027-04-18 | 6 running days, 3 sub-threshold sessions, down weeks Mar 1–7 and Mar 29–Apr 4; long run builds to 70–72'; optional hill X-session Fri Apr 16. |
+| 4 Bloomsday Race Block | 2027-04-19 → 2027-05-02 | Week 19 small (~15%) mileage drop, no deep taper; week 20 race week ends with **Bloomsday 12K Sun May 2** (goal sub-50:00). |
+| 5 Post-Bloomsday — General Singles | 2027-05-03 → 2027-10-03 | Recovery week (easy only), ramp back, then sustainable 6-day singles with down week every 4th; no target race. |
 
-## Weekly template (build/peak weeks)
+## Weekly template (once established)
 
 | Day | Session | Kind |
 |-----|---------|------|
-| Sun | Rest from running + **KB A** (hinge & press) | rest |
-| Mon | **Quality 1**: sub-threshold single (RPE 5–6) or threshold | subthreshold / threshold |
-| Tue | Easy Z2 + **KB B** (upper & core); strides some weeks | easy |
-| Wed | **Quality 2**: hills / VO2 / flat accelerations | speed / vo2 |
-| Thu | No running + **KB C** (squat, single-leg, carry) | rest |
-| Fri | Easy Z2 + strides | easy |
-| Sat | **Long run**, easy (75' in the 5-mile peak, up to 90' in the Bloomsday block) | long |
+| Sun | Rest from running + **KB A** (hinge & press, ~35') | rest |
+| Mon | **Quality 1**: longest sub-threshold (freshest day) | subthreshold |
+| Tue | Easy Z2 + **KB B** (upper & core, ~25–30') | easy |
+| Wed | **Quality 2**: medium sub-threshold | subthreshold |
+| Thu | Easy Z2 + **KB C** (squat, single-leg, carry, ~35') | easy |
+| Fri | **Quality 3**: shortest sub-threshold | subthreshold |
+| Sat | **Long run**, easy (HR ≤133 ceiling; peaks at 72') | long |
 
-Kettlebell days are Sun (A), Tue (B), Thu (C). Wednesday has **no** kettlebell.
-**Sub-threshold singles (`kind: subthreshold`, zone Z3) are MODERATE, not hard** —
-they do not count toward the two-quality-days-per-week budget. Race/taper weeks
-drop the long run and all quality.
+Kettlebell days are Sun (A), Tue (B), Thu (C); 30–45 min max; Wednesday has no
+KB. **Sub-threshold singles (`kind: subthreshold`, zone Z3) are MODERATE, not
+hard** (RPE 5–6, HR ≤165). There is no two-hard-days budget because there are no
+hard days; the first block has none, and race/TT or the optional hill X-session
+replace a quality slot rather than add to the week.
 
-### Inside the singles ramp (Nov 23 – Jan 17)
+### Build-in (Dec 15 – Jan 10)
 
-Monday carries the **longest** sub-threshold session and Saturday stays the long
-easy run — an inversion of the published example week, so the anchor session
-gets the freshest legs (Sunday is off running). The three qualities run
-**longest Monday → medium Wednesday → shortest Friday**, because Saturday's long
-run follows Friday. Thursday becomes a short easy run only in the peak week,
-when the sixth running day is earned.
-
-This block is **generated in `scripts/build_plan.py`** (`SINGLES_WEEKS`,
-`build_singles_block`, `RAMP_WEEKS`, and the `PHASES` list) rather than read from
-the workbook — the one deliberate exception to "the workbook is the source of
-truth for dated sessions". Its sessions carry `effortOnly: true`, so the app
-shows the HR guardrail but suppresses the pace target until the time trial.
+Week 1 (Dec 14–20) has Mon rest/prep, Tue easy + KB B, Thu easy + KB C, Sat
+long, Sun rest + KB A (3 runs, 85'). Week 2 adds Mon Q1 (4 runs). Week 3 adds
+Wed Q2 and Fri easy (5 runs). Week 4 adds Thu easy (6 runs, still 2 quality
+sessions). Week 5 adds Fri Q3 (first full 3-session singles week). Week 8 is the
+down week ending in the Saturday 5K time trial.
 
 ## File map
 
 - `index.html`, `css/styles.css`, `js/app.js` — the web app. `js/app.js` resolves
-  any date to a session (dated schedule first, then the A/B fallback), handles
-  logging (localStorage), export/import, and a **critical-speed pace engine**
+  any date to a session (dated schedule first, then the singles fallback),
+  handles logging (localStorage), export/import, and a critical-speed pace engine
   (header **Paces** modal: race efforts + max HR → per-workout pace & HR, stored
   in localStorage). **Edit here only for app/UI changes.**
 - `data/plan.js` / `data/plan.json` — **generated** plan data (`window.PLAN`):
   `meta`, the dated `schedule` (keyed by ISO date), `weeks`, `phases`, the
-  out-of-range `template` (A/B), and `zones`. **Never hand-edit** — regenerate.
-- `scripts/build_plan.py` — the source of truth. It **parses the workbook's
-  `Daily Schedule`** (dates, sessions, run minutes, intensity, details, KB work,
-  notes) into `schedule`/`weeks`/`phases`, reads zones/paces from
-  `Zones & Sessions`, and keeps an A/B `build_week()` template as the
-  out-of-range fallback. **Edit session content in the workbook; edit the
-  fallback template / parsing here.** The **singles ramp is the exception** —
-  it is generated here (`SINGLES_WEEKS`, `RAMP_WEEKS`, `PHASES`).
+  out-of-range singles `template` (A/B), and `zones`. **Never hand-edit** —
+  regenerate.
+- `scripts/build_plan.py` — parses the workbook's **Daily Schedule** (dates,
+  sessions, run minutes, intensity, details, KB work, notes) into
+  `schedule`/`weeks`/`phases`, reads zones from `Zones & Sessions`, defines the
+  phase list, and keeps the singles `build_week()` fallback for out-of-range
+  dates. Marks sessions on or before 2027-02-06 `effortOnly` and sets `meta`.
 - `docs/training-principles.md` — the athlete's **authoritative training
   philosophy**. Loaded into every session via `opencode.json` `instructions`;
   the coach follows it over generic advice. Edit it to change how the coach
   thinks, not just what it knows.
 - `docs/norwegian-singles.md` — the **distilled method reference** (week shape,
-  rep/pace table, HR guardrails, progression, terms). Also loaded via
+  rep/pace table, HR guardrails, progression, terms, X-sessions). Also loaded via
   `opencode.json` `instructions`. `docs/reference/norwegian-singles-guide.md`
   is the full upstream guide, saved verbatim and **not** auto-loaded.
 - `docs/training-context.md` — the athlete's goals, constraints, and preferences.
   Update this when life changes; the coach reads it.
 - `docs/how-to-use.md` — plain-language usage guide for the app + coach.
-- `docs/design-system.md` — the **living visual design system** (palette, tokens,
-  type, motion, components, anti-patterns). Update it alongside any change to
-  `css/styles.css`. Edit `css/styles.css`/`index.html`/`js/app.js` for the look;
-  this doc is the reference.
+- `docs/design-system.md` — the **living visual design system**. Update it
+  alongside any change to `css/styles.css`.
 - `scripts/build_history.py` — distills a Strava/SmashRun CSV export into
-  `docs/training-history.md` (coach-readable history/insights) and
-  `data/history-summary.json`. Output is **generated and git-ignored** (personal).
-- `scripts/sync_smashrun.py` — pulls runs from the free SmashRun API (which can
-  aggregate Strava/Garmin/Apple) into `smashrun-export.csv` and re-runs
-  `build_history.py`. Token stays local (env/arg/prompt).
+  `docs/training-history.md` and `data/history-summary.json`. Output is
+  **generated and git-ignored** (personal).
+- `scripts/sync_smashrun.py` — pulls runs from the free SmashRun API into
+  `smashrun-export.csv` and re-runs `build_history.py`. Token stays local.
 - `.opencode/` — opencode agent + skill config (see below).
 
 ## Rebuild + deploy

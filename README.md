@@ -23,23 +23,33 @@ No build step, no frameworks, no accounts. Your logs live in this browser's
 
 ## The training plan
 
-A **dated 12-month progression** (Oct 2026 → Oct 2027) across six phases, with a
-down week roughly every 4th. Session content lives in the workbook's
+A **dated Norwegian singles progression** — **Dec 14 2026 → Oct 3 2027**,
+starting fresh Tue Dec 15 2026 after four weeks off, across five phases with a
+down week every 4th. The goal is **sub-50:00 at Bloomsday 12K (Sun May 2 2027)**.
+St Paddy's Day 5 Miler was removed; the **5K time trial on Sat Feb 6 2027**
+(down week) resets all paces. Session content lives in the workbook's
 **Daily Schedule** sheet; the app shows the exact session for any date in the
-window. Dates outside the window fall back to a repeating Sun → Sat template.
+window. Dates outside the window fall back to a repeating singles template.
+
+Build-in weeks 1–4 add one running day at a time (3 → 4 → 5 → 6), easy first,
+then 1 → 2 → 3 sub-threshold sessions. The stable week once established:
 
 | Day | Session |
 |-----|---------|
-| **Sun** | Rest from running + **KB A** (hinge & press) |
-| **Mon** | Quality 1: **Threshold** (progresses over the plan) |
-| **Tue** | Easy Zone 2 (+ strides some weeks) + **KB B** (upper & core) |
-| **Wed** | Quality 2: **VO2 Max** or **Sprints/Strides** — no kettlebell |
-| **Thu** | No running + **KB C** (squat / single-leg / carry) |
-| **Fri** | Easy Zone 2 + strides |
-| **Sat** | **Long run**, easy (ramps up over the plan) |
+| **Sun** | Rest from running + **KB A** (hinge & press, ~35') |
+| **Mon** | Quality 1: **longest sub-threshold** (freshest day) |
+| **Tue** | Easy Zone 2 + **KB B** (upper & core, ~25–30') |
+| **Wed** | Quality 2: **medium sub-threshold** — no kettlebell |
+| **Thu** | Easy Zone 2 + **KB C** (squat / single-leg / carry, ~35') |
+| **Fri** | Quality 3: **shortest sub-threshold** |
+| **Sat** | **Long run**, easy (HR ≤133 ceiling; peaks at 72') |
 
-Maintenance weeks (Nov–Dec) drop to one quality day; holiday/race weeks go light.
-Effort/RPE always wins over the watch on hot, hilly, or tired days.
+Sub-threshold is **moderate** (RPE 5–6, HR ≤165), not hard; there are no
+threshold/VO2 days. Easy HR ≤133 is a ceiling. Paces are effort-based until the
+Feb 6 5K time trial. One optional hill X-session (Fri Apr 16) replaces a short
+sub-threshold session for Doomsday Hill. Bloomsday week 19 is a small (~15%)
+mileage drop, not a deep taper. Effort/RPE always wins over the watch on hot,
+hilly, or tired days.
 
 ---
 
@@ -107,10 +117,9 @@ Training Plan (1).xlsx  # original source workbook (source of session content)
 ```
 
 `data/plan.js` / `data/plan.json` are **generated** — don't hand-edit them.
-Edit session content in the workbook (or the zones), then rebuild. The
-**Nov 2026 – Jan 2027 singles ramp** is the one block generated in
-`scripts/build_plan.py` instead of the workbook; its weeks, reps and phases live
-in `SINGLES_WEEKS` / `RAMP_WEEKS` / `PHASES` there.
+Edit session content in the workbook's Daily Schedule (or Zones & Sessions),
+then rebuild. Phase boundaries (`PHASES`) and the out-of-range singles fallback
+template live in `scripts/build_plan.py`.
 
 ---
 
@@ -184,7 +193,7 @@ opencode after editing any `.opencode/` or `opencode.json` file.
 
 - [x] Sync actuals from SmashRun (free API) into the history digest via `scripts/sync_smashrun.py`.
 - [ ] Import actuals into app logs (GPX/CSV or API) for Progress charts.
-- [ ] Compute pace zones from a real 20-min time trial entry instead of the placeholder.
+- [ ] Compute pace zones from the Feb 2027 5K time trial entry instead of the placeholder.
 - [ ] Training-load model (RPE × duration, acute:chronic ratio) and fatigue warnings.
 - [ ] Per-day template editing in the UI (no code changes).
 - [x] Drive edits and coaching via opencode with a repo-scoped "training coach" agent.
