@@ -492,6 +492,18 @@ main:focus { outline: none; }
   padding: 9px 0;
   border-bottom: var(--dp-border-hairline) solid var(--dp-color-rule);
 }
+/* Phone: a short session value sits beside its label; one that doesn't fit
+   wraps underneath. */
+@media (max-width: 539px) {
+  .session .fact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--dp-spacing-gutter);
+  }
+  .session .fact dt { flex: 0 0 10ch; }
+  .session .fact dd { flex: 1 0 auto; max-width: 100%; }
+}
 @media (min-width: 540px) {
   .fact {
     grid-template-columns: 12ch minmax(0, 1fr);
@@ -1078,6 +1090,7 @@ textarea:focus-visible {
 }
 
 .empty-state { padding: var(--dp-spacing-row) 0; color: var(--dp-color-ink-muted); }
+.cmd-out > .empty-state { padding: 0; }
 
 /* -------------------------------------------------------- modal */
 .modal-backdrop {

@@ -639,7 +639,7 @@
       var mins = d.runMin || 0;
       maxVal = Math.max(maxVal, mins);
       total += mins;
-      var ch = st === "done" ? "#" : st === "modified" ? "+" : st === "skipped" ? "!" : ":";
+      var ch = st === "done" ? "#" : st === "modified" ? "+" : st === "skipped" ? "!" : "=";
       cols.push({ v: mins, ch: ch });
       labels.push(d.weekday.charAt(0));
     }
@@ -647,7 +647,7 @@
     var sc = minuteScale(maxVal);
     return figure("planned running minutes · " + esc(fmtMin(total)) + " total",
       columnChart(cols, { step: sc.step, rows: sc.rows, labels: labels }),
-      noteKeys(["# done", "+ modified", "! skipped", ": planned"]));
+      noteKeys(["# done", "+ modified", "! skipped", "= planned"]));
   }
   function isQuality(kind) { return kind === "threshold" || kind === "vo2" || kind === "speed"; }
 
@@ -807,8 +807,15 @@
   }
   function renderWeeklyVolume(today) {
     var thisWeek = weekStart(today);
+    // Up to 12 weeks, none earlier than plan week 1 or the oldest log.
+    var oldest = Object.keys(store.logs).sort()[0];
+    var first = weekStart(oldest && oldest < ANCHOR ? oldest : ANCHOR);
     var rows = [];
-    for (var i = 11; i >= 0; i--) rows.push(addDays(thisWeek, -7 * i));
+    for (var i = 11; i >= 0; i--) {
+      var wk = addDays(thisWeek, -7 * i);
+      if (wk >= first) rows.push(wk);
+    }
+    if (!rows.length) return "";
     var maxVal = 0;
     var data = rows.map(function (start) {
       var planned = 0, actual = 0;
@@ -829,7 +836,8 @@
         '<span class="bar-val">' + esc(fmtMinShort(r.actual)) +
           '<span class="bar-count">/' + esc(fmtMinShort(r.planned)) + "</span></span></div>";
     });
-    return figure("last 12 weeks · minutes", html, noteKeys(["fill = logged", "| = planned"]), true);
+    var span = rows.length === 1 ? "this week" : "last " + rows.length + " weeks";
+    return figure(span + " · minutes", html, noteKeys(["fill = logged", "| = planned"]), true);
   }
   function renderRpeTrend() {
     var pts = Object.keys(store.logs).filter(function (k) { return store.logs[k].rpe; })
@@ -976,7 +984,11 @@
     var weekEl = document.getElementById("brand-week");
     var phaseEl = document.getElementById("brand-phase");
     var dateEl = document.getElementById("session-date");
-    if (weekEl) weekEl.textContent = "week " + (sched && sched.week != null ? sched.week : variantFor(iso));
+    if (weekEl) {
+      weekEl.textContent = sched && sched.week != null && PLAN.weeks
+        ? sched.week + " / " + PLAN.weeks.length
+        : "week " + variantFor(iso);
+    }
     if (phaseEl) phaseEl.textContent = sched && sched.phase ? sched.phase : "repeating week";
     if (dateEl) dateEl.textContent = barDate(today);
     renderTerrain(today, iso);
