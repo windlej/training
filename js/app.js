@@ -74,10 +74,13 @@
 
   // Sun->Sat weeks alternate A/B, keyed off a fixed Sunday anchor.
   function variantFor(iso) {
-    var weeks = Math.round((parseISO(iso) - parseISO(ANCHOR)) / 604800000);
+    var weeks = Math.round((parseISO(weekStart(iso)) - parseISO(weekStart(ANCHOR))) / 604800000);
     return (((weeks % 2) + 2) % 2) === 0 ? "A" : "B";
   }
   function weekStart(iso) { return addDays(iso, -parseISO(iso).getDay()); }
+  // Plan weeks run Mon->Sun but the Week view shows Sun->Sat, so a displayed
+  // week takes its number and phase from its Monday.
+  function weekMonday(iso) { return addDays(weekStart(iso), 1); }
   // The dated 12-month schedule (PLAN.schedule) wins when a date is covered;
   // otherwise fall back to the repeating A/B template so any date resolves.
   function schedFor(iso) { return (PLAN.schedule && PLAN.schedule[iso]) || null; }
@@ -599,7 +602,7 @@
     var html = section("week",
       '<div class="ctl ctl--stack">' +
         '<button type="button" class="nav-btn" data-action="week-prev" aria-label="Previous week">[&lt;]</button>' +
-        '<div class="ctl-mid"><span class="ctl-title">' + esc(weekLabel(start)) + "</span>" +
+        '<div class="ctl-mid"><span class="ctl-title">' + esc(weekLabel(weekMonday(start))) + "</span>" +
           '<p class="ctl-sub">' + esc(fmtShort(start)) + " – " + esc(fmtShort(addDays(start, 6))) + " · " +
             (loadBits.length ? loadBits.join(" · ") : "no quality days") + "</p></div>" +
         '<button type="button" class="nav-btn" data-action="week-next" aria-label="Next week">[&gt;]</button>' +
@@ -980,7 +983,9 @@
     terrain.classList.add("is-live"); // the reveal runs once, on first draw
   }
   function renderHeader() {
-    var iso = state.selectedDate, sched = schedFor(iso), today = todayISO();
+    // In the Week view, the header and terrain describe the displayed week.
+    var iso = state.view === "week" ? weekMonday(state.selectedDate) : state.selectedDate;
+    var sched = schedFor(iso), today = todayISO();
     var weekEl = document.getElementById("brand-week");
     var phaseEl = document.getElementById("brand-phase");
     var dateEl = document.getElementById("session-date");
@@ -1278,8 +1283,8 @@
       case "day-prev": selectDate(addDays(state.selectedDate, -1), "day"); break;
       case "day-next": selectDate(addDays(state.selectedDate, 1), "day"); break;
       case "go-today": selectDate(todayISO(), "day"); break;
-      case "week-prev": selectDate(addDays(weekStart(state.selectedDate), -7), "week"); break;
-      case "week-next": selectDate(addDays(weekStart(state.selectedDate), 7), "week"); break;
+      case "week-prev": selectDate(addDays(weekMonday(state.selectedDate), -7), "week"); break;
+      case "week-next": selectDate(addDays(weekMonday(state.selectedDate), 7), "week"); break;
       case "cal-prev": shiftMonth(-1); break;
       case "cal-next": shiftMonth(1); break;
       case "open-day": selectDate(t.dataset.date, "day"); break;
