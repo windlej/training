@@ -10,7 +10,11 @@
   "use strict";
 
   var PLAN = window.PLAN;
+  var terrain = document.querySelector(".terrain"), terrainKey = "";
+  // No weeks, no strip — and no space held for it.
+  if (terrain && !(PLAN && PLAN.weeks && PLAN.weeks.length)) { terrain.remove(); terrain = null; }
   if (!PLAN || !PLAN.meta || !PLAN.template) {
+    if (terrain) terrain.remove();
     document.getElementById("app").innerHTML =
       '<p class="empty-state">Plan data did not load. Check that <code>data/plan.js</code> is present, then reload.</p>';
     return;
@@ -930,23 +934,60 @@
     }));
   }
 
+  /* ------------------------------------------------------------- header
+     Week, phase, today's date, and the terrain strip: one column per plan
+     week, height from that week's planned run minutes. Green is done or now,
+     rule green is ahead, white is the week being browsed. */
+  function weekIndex(iso) {
+    for (var i = 0; i < PLAN.weeks.length; i++) {
+      if (iso >= PLAN.weeks[i].start && iso <= PLAN.weeks[i].end) return i;
+    }
+    return -1;
+  }
+  function renderTerrain(today, viewed) {
+    if (!terrain) return;
+    var weeks = PLAN.weeks, now = weekIndex(today), view = weekIndex(viewed);
+    var past = weeks.filter(function (w) { return w.end < today; }).length;
+    var key = past + "|" + now + "|" + view;
+    if (key === terrainKey) return;
+    terrainKey = key;
+    var max = Math.max.apply(null, weeks.map(function (w) { return w.totalRunMin; }));
+    var levels = weeks.map(function (w) { return Math.round((w.totalRunMin / max) * 15); }); // 0-15
+    function span(text, cls) { return cls ? '<span class="' + cls + '">' + text + "</span>" : text; }
+    var html = "";
+    for (var row = 3; row >= 0; row--) {
+      var run = "", runCls = "";
+      for (var i = 0; i < weeks.length; i++) {
+        var top = Math.floor(levels[i] / 4), marked = i === now || i === view;
+        var ch = row > top ? " "
+          : row === top ? (marked ? "^" : "_.-'".charAt(levels[i] % 4))
+          : (marked ? "|" : ":");
+        var cls = i === view && i !== now ? "terrain-view" : (i === now || i < past) ? "terrain-done" : "";
+        if (cls !== runCls) { html += span(run, runCls); run = ""; runCls = cls; }
+        run += ch;
+      }
+      html += span(run, runCls) + (row ? "\n" : "");
+    }
+    terrain.innerHTML = html;
+    terrain.classList.add("is-live"); // the reveal runs once, on first draw
+  }
+  function renderHeader() {
+    var iso = state.selectedDate, sched = schedFor(iso), today = todayISO();
+    var weekEl = document.getElementById("brand-week");
+    var phaseEl = document.getElementById("brand-phase");
+    var dateEl = document.getElementById("session-date");
+    if (weekEl) weekEl.textContent = "week " + (sched && sched.week != null ? sched.week : variantFor(iso));
+    if (phaseEl) phaseEl.textContent = sched && sched.phase ? sched.phase : "repeating week";
+    if (dateEl) dateEl.textContent = barDate(today);
+    renderTerrain(today, iso);
+  }
+
   /* ------------------------------------------------------------- router */
   function barDate(iso) {
     return iso + " " + parseISO(iso).toLocaleDateString(undefined, { weekday: "short" }).toLowerCase();
   }
   function render() {
-    var iso = state.selectedDate;
-    var sched = schedFor(iso);
-    var weekEl = document.getElementById("brand-week");
-    var phaseEl = document.getElementById("brand-phase");
-    if (weekEl) {
-      weekEl.textContent = sched && sched.week != null
-        ? "week " + sched.week
-        : "week " + variantFor(iso);
-    }
-    if (phaseEl) phaseEl.textContent = sched && sched.phase ? sched.phase : "repeating week";
-    var sd = document.getElementById("session-date");
-    if (sd) sd.textContent = barDate(todayISO());
+    renderHeader();
     if (state.view === "day") renderDay();
     else if (state.view === "week") renderWeek();
     else if (state.view === "calendar") renderCalendar();
