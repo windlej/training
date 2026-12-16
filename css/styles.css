@@ -26,8 +26,8 @@
    rounded corners, textures, CRT curvature, scanlines, glow,
    Lucide icons, box-drawing glyphs (the webfont subset does
    not include them — CSS rules are the frame), fake shell
-   output. Motion: a block cursor, a title-bar runner, and a
-   status spinner. No glitch and no typed-out logs.
+   output. Motion: a block cursor and a status spinner.
+   No glitch and no typed-out logs.
    ============================================================ */
 
 /* IBM Plex Mono, exposed to the system as "TerminalPlex" so every token
@@ -194,8 +194,8 @@ input, select, textarea { font-family: inherit; }
 }
 
 /* -------------------------------------------------------- title bar
-   The tag sits on the top rule. Identity, date, and the runner share
-   one row. No banner — the session has to start in the first screen. */
+   The tag sits on the top rule. Identity and date share the row.
+   No banner — the session has to start in the first screen. */
 .titlebar {
   position: relative;
   padding: 16px 1.25ch 12px;
@@ -256,30 +256,6 @@ input, select, textarea { font-family: inherit; }
 @keyframes cursor-blink {
   0%, 49% { background: var(--dp-color-ink); }
   50%, 100% { background: transparent; }
-}
-
-/* Stick runner. Four stacked 7×3 frames, one visible at a time.
-   Glyphs are ASCII so they stay in TerminalPlex, not a fallback. */
-.runner {
-  display: inline-grid;
-  flex: 0 0 auto;
-  margin: 0;
-  color: var(--dp-color-ink);
-  font-size: var(--dp-typography-small);
-  line-height: 1.15;
-}
-.runner span {
-  grid-area: 1 / 1;
-  white-space: pre;
-  opacity: 0;
-  animation: runner-frame .8s steps(1, end) infinite;
-}
-.runner span:nth-child(2) { animation-delay: .2s; }
-.runner span:nth-child(3) { animation-delay: .4s; }
-.runner span:nth-child(4) { animation-delay: .6s; }
-@keyframes runner-frame {
-  0% { opacity: 1; }
-  25%, 100% { opacity: 0; }
 }
 
 .spin {
@@ -1178,9 +1154,7 @@ body.is-modal { overflow: hidden; }
 /* -------------------------------------------------------- motion */
 @media (prefers-reduced-motion: reduce) {
   .cursor { animation: none; }
-  .spin span,
-  .runner span { animation: none; opacity: 0; }
-  .spin span:first-child,
-  .runner span:first-child { opacity: 1; }
+  .spin span { animation: none; opacity: 0; }
+  .spin span:first-child { opacity: 1; }
   .btn, .menu button, .nav-btn, .status-btn { transition: none; }
 }
