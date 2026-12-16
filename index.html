@@ -3,63 +3,53 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#070a07" />
   <meta name="color-scheme" content="dark" />
   <title>Training Log · Run + Kettlebell</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000000'/%3E%3Crect x='5.5' y='5.5' width='21' height='21' fill='none' stroke='%2366ff66' stroke-width='1.5'/%3E%3Crect x='9' y='13' width='7' height='2' fill='%2366ff66'/%3E%3Crect x='18' y='13' width='2' height='10' fill='%2366ff66'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=5" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a07'/%3E%3Crect x='5.5' y='5.5' width='21' height='21' fill='none' stroke='%2366ff66' stroke-width='1.5'/%3E%3Crect x='9' y='13' width='7' height='2' fill='%2366ff66'/%3E%3Crect x='18' y='13' width='2' height='10' fill='%2366ff66'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
   <a class="skip" href="#app">skip to content</a>
 
-  <header class="masthead">
-    <div class="shell masthead-inner">
-      <div class="wordmark">
-        <pre class="wordmark-art" aria-hidden="true"> _____   _        ___     ____
-|_   _| | |      / _ \   / ___|
-  | |   | |     | | | | | |  _
-  | |   | |___  | |_| | | |_| |
-  |_|   |_____|  \___/   \____|</pre>
-        <h1 class="wordmark-name">training log<span class="cursor" aria-hidden="true">_</span></h1>
+  <div class="term">
+    <header class="titlebar">
+      <p class="titlebar-tag" aria-hidden="true">tlog</p>
+      <div class="titlebar-row">
+        <div class="titlebar-id">
+          <h1 class="wordmark-name">training log<span class="cursor" aria-hidden="true"></span></h1>
+          <p class="titlebar-meta"><span class="factkey">date</span> <span id="session-date">—</span></p>
+          <p class="titlebar-meta"><span class="factkey">week</span> <span id="brand-week">—</span></p>
+          <p class="titlebar-phase" id="brand-phase"></p>
+        </div>
+        <!-- Four equal 7×3 frames. Glyphs stay inside the loaded mono subset. -->
+        <div class="runner" aria-hidden="true"><span>  o    &#10; /|\   &#10; / \   </span><span>  o    &#10; /|\   &#10;/ \    </span><span>   o   &#10;  /|\  &#10;  / \  </span><span>   o   &#10;  /|\  &#10;   / \ </span></div>
       </div>
-      <div class="masthead-facts">
-        <p class="factline"><span class="factkey">date</span> <span id="session-date">—</span></p>
-        <p class="factline"><span class="factkey">plan</span> <span id="brand-sub">12-month plan</span></p>
-      </div>
-    </div>
-  </header>
+    </header>
 
-  <nav class="menu" id="tabs" aria-label="Views">
-    <button type="button" data-view="day" class="active" aria-current="page"><span class="menu-num" aria-hidden="true">01</span>today</button>
-    <button type="button" data-view="week"><span class="menu-num" aria-hidden="true">02</span>week</button>
-    <button type="button" data-view="calendar"><span class="menu-num" aria-hidden="true">03</span>calendar</button>
-    <button type="button" data-view="journal"><span class="menu-num" aria-hidden="true">04</span>journal</button>
-    <button type="button" data-view="progress"><span class="menu-num" aria-hidden="true">05</span>progress</button>
-    <button type="button" data-view="plan"><span class="menu-num" aria-hidden="true">06</span>plan</button>
-    <button type="button" id="paces-btn" aria-haspopup="dialog"><span class="menu-num" aria-hidden="true">07</span>paces</button>
-    <button type="button" id="data-btn" aria-haspopup="dialog"><span class="menu-num" aria-hidden="true">08</span>data</button>
-  </nav>
+    <nav class="menu" id="tabs" aria-label="Views">
+      <button type="button" data-view="day" class="active" aria-current="page"><span class="menu-num" aria-hidden="true">01</span>today</button>
+      <button type="button" data-view="week"><span class="menu-num" aria-hidden="true">02</span>week</button>
+      <button type="button" data-view="calendar"><span class="menu-num" aria-hidden="true">03</span>calendar</button>
+      <button type="button" data-view="journal"><span class="menu-num" aria-hidden="true">04</span>journal</button>
+      <button type="button" data-view="progress"><span class="menu-num" aria-hidden="true">05</span>progress</button>
+      <button type="button" data-view="plan"><span class="menu-num" aria-hidden="true">06</span>plan</button>
+      <button type="button" id="paces-btn" aria-haspopup="dialog"><span class="menu-num" aria-hidden="true">07</span>paces</button>
+      <button type="button" id="data-btn" aria-haspopup="dialog"><span class="menu-num" aria-hidden="true">08</span>data</button>
+    </nav>
 
-  <main id="app" tabindex="-1"></main>
+    <main id="app" tabindex="-1"></main>
 
-  <footer class="footer">
-    <div class="shell dir">
-      <div class="dir-row">
-        <span class="dir-key">storage</span>
-        <span class="dir-val">logs, settings and paces live in this browser only</span>
-      </div>
-      <div class="dir-row">
-        <span class="dir-key">backup</span>
-        <span class="dir-val">export json to back up or move devices
-          <button type="button" class="link" data-action="open-data">[open data]</button></span>
-      </div>
-      <div class="dir-row">
-        <span class="dir-key">schedule</span>
-        <span class="dir-val">dates outside the 12-month plan fall back to the repeating A/B week</span>
-      </div>
-    </div>
-  </footer>
+    <footer class="statusbar">
+      <p class="statusline">
+        <span class="spin" aria-hidden="true"><span>|</span><span>/</span><span>-</span><span>\</span></span>
+        <span class="status-copy"><span class="status-key">local</span> logs, settings and paces stay in this browser</span>
+        <button type="button" class="link" data-action="open-data">[data]</button>
+      </p>
+      <p class="status-note">export json before switching devices · dates outside the plan use the repeating week</p>
+    </footer>
+  </div>
 
   <div class="modal-backdrop" id="modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -73,7 +63,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data/plan.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="data/plan.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -1,17 +1,17 @@
 /* ============================================================
    TRAINING LOG — DESIGN SYSTEM  ·  "Terminal"
    ------------------------------------------------------------
-   A dark, monospaced session manual. One black page, green
-   IBM Plex Mono (bound to "TerminalPlex"), thin rules, a
-   numbered command gutter, and CHARACTER alignment. White is
-   strong emphasis. ANSI accents mark real session/status
-   semantics only — never page furniture.
+   A dark, monospaced session console. One framed window, green
+   IBM Plex Mono (bound to "TerminalPlex"), panels whose titles
+   sit on the rule, and CHARACTER alignment. White is strong
+   emphasis. ANSI accents mark real session/status semantics
+   only — never page furniture.
 
    13 colours (ANSI/neofetch-ish), flat and square:
-     ground  #000000  page
-     ink     #66ff66  chrome, labels, active
-     muted   #58ca58  supporting text
-     rule    #255325  quiet separators
+     ground  #070a07  page (near-black, slight green)
+     ink     #66ff66  chrome, values, active
+     muted   #4aaa4a  supporting text (quieter than ink)
+     rule    #3f8f3f  frames and separators (~4.9:1 on ground)
      white   #ffffff  emphasis, selection ink
      dim     #8a8a8a  rest, disabled, tertiary
      cyan    #5fd7ff  easy / Z2
@@ -23,8 +23,11 @@
      red     #ff5f5f  race / test / skipped
 
    Rejected: gradients, gloss, backdrop blur, pills, shadows,
-   rounded corners, textures, CRT curvature, Lucide icons,
-   fake shell output. Motion: one blinking cursor, nothing else.
+   rounded corners, textures, CRT curvature, scanlines, glow,
+   Lucide icons, box-drawing glyphs (the webfont subset does
+   not include them — CSS rules are the frame), fake shell
+   output. Motion: a block cursor, a title-bar runner, and a
+   status spinner. No glitch and no typed-out logs.
    ============================================================ */
 
 /* IBM Plex Mono, exposed to the system as "TerminalPlex" so every token
@@ -50,10 +53,10 @@
   color-scheme: dark;
 
   /* ---- palette (13) ---- */
-  --dp-color-ground: #000000;
+  --dp-color-ground: #070a07;
   --dp-color-ink: #66ff66;
-  --dp-color-ink-muted: #58ca58;
-  --dp-color-rule: #255325;
+  --dp-color-ink-muted: #4aaa4a;
+  --dp-color-rule: #3f8f3f;
   --dp-color-emphasis: #ffffff;
   --dp-color-dim: #8a8a8a;
   --dp-color-cyan: #5fd7ff;
@@ -64,10 +67,11 @@
   --dp-color-magenta: #d787ff;
   --dp-color-red: #ff5f5f;
 
-  /* Field boundaries need 3:1 against black (WCAG 1.4.11). `--dp-color-rule`
-     is deliberately quiet (2.34:1) and stays a separator, so form controls
-     borrow the existing dim grey (6.08:1) instead of adding a 14th colour. */
-  --dp-control-border: var(--dp-color-dim);
+  /* Field boundaries need 3:1 against the ground (WCAG 1.4.11). The rule
+     green clears that (~4.9:1 on #070a07), so frames, buttons, and inputs
+     share one line colour. Dim grey stays a text colour, not a border.
+     Muted green is quieter than ink so chrome is not one flat laser. */
+  --dp-control-border: var(--dp-color-rule);
 
   /* ---- type ---- */
   --dp-typography-face: "TerminalPlex", monospace;
@@ -108,6 +112,8 @@
 
 html { -webkit-text-size-adjust: 100%; }
 
+html { scrollbar-color: var(--dp-color-rule) var(--dp-color-ground); }
+
 body {
   margin: 0;
   background: var(--dp-color-ground);
@@ -116,8 +122,12 @@ body {
   font-size: clamp(16px, 4.2vw, var(--dp-typography-body));
   line-height: var(--dp-typography-body-leading);
   font-weight: 400;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
   overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
+  caret-color: var(--dp-color-ink);
 }
 
 h1, h2, h3, h4, p, figure, blockquote, dl, dd { margin: 0; }
@@ -155,109 +165,152 @@ input, select, textarea { font-family: inherit; }
 }
 .skip:focus { left: 0; }
 
-.shell {
-  width: 100%;
-  max-width: var(--dp-measure);
-  margin: 0 auto;
-  padding: 0 var(--dp-page-pad);
+.term {
+  width: min(var(--dp-measure), calc(100% - 2 * var(--dp-page-pad) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: calc(20px + env(safe-area-inset-top));
+  margin-bottom: calc(20px + env(safe-area-inset-bottom));
+  border: var(--dp-border-hairline) solid var(--dp-color-rule);
 }
 
-/* -------------------------------------------------------- masthead
-   Compact session bar: the character wordmark, the real name, and
-   the two facts that frame the whole page (date, current week). */
-.masthead { padding-bottom: 0; }
-.masthead-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px var(--dp-spacing-column-gap-wide);
-  padding-top: calc(14px + env(safe-area-inset-top));
-  padding-bottom: 14px;
+/* -------------------------------------------------------- title bar
+   The tag sits on the top rule. Identity, date, and the runner share
+   one row. No banner — the session has to start in the first screen. */
+.titlebar {
+  position: relative;
+  padding: 16px 1.25ch 12px;
 }
-.wordmark { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.wordmark-art {
-  display: none;
+.titlebar-tag {
+  position: absolute;
+  top: 0;
+  left: 1.25ch;
+  transform: translateY(-50%);
   margin: 0;
-  font-size: 11px;
-  line-height: 1.06;
+  padding: 0 .7ch;
+  background: var(--dp-color-ground);
   color: var(--dp-color-ink);
-  letter-spacing: 0;
-}
-.wordmark-name {
   font-size: var(--dp-typography-small);
+  line-height: 1;
+}
+.titlebar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 2ch;
+}
+.titlebar-id { min-width: 0; }
+.wordmark-name {
+  font-size: var(--dp-typography-label);
   font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: .22em;
-  text-transform: uppercase;
+  line-height: 1.3;
+  letter-spacing: 0;
   color: var(--dp-color-emphasis);
 }
-.cursor {
-  display: inline-block;
-  margin-left: .25ch;
-  color: var(--dp-color-ink);
-  animation: cursor-blink var(--dp-motion-cursor) steps(1, end) infinite;
-}
-@keyframes cursor-blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.masthead-facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 2px 1ch;
-  min-width: 0;
+.titlebar-meta {
+  margin-top: 2px;
   font-size: var(--dp-typography-small);
+  line-height: 1.4;
   color: var(--dp-color-ink-muted);
 }
-.factline { display: contents; }
+.titlebar-phase {
+  margin-top: 1px;
+  font-size: var(--dp-typography-small);
+  line-height: 1.4;
+  color: var(--dp-color-ink-muted);
+  text-wrap: pretty;
+}
 .factkey {
   color: var(--dp-color-dim);
   text-transform: uppercase;
-  letter-spacing: .08em;
+  letter-spacing: 0;
 }
-@media (max-width: 639px) {
-  .masthead-facts { width: 100%; }
+.cursor {
+  display: inline-block;
+  width: .62em;
+  height: .85em;
+  margin-left: .45ch;
+  background: var(--dp-color-ink);
+  vertical-align: text-bottom;
+  animation: cursor-blink var(--dp-motion-cursor) steps(1, end) infinite;
+}
+@keyframes cursor-blink {
+  0%, 49% { background: var(--dp-color-ink); }
+  50%, 100% { background: transparent; }
 }
 
-@media (min-width: 640px) {
-  .wordmark-art { display: block; }
-  .masthead-facts {
-    grid-template-columns: max-content max-content;
-    justify-content: end;
-  }
+/* Stick runner. Four stacked 7×3 frames, one visible at a time.
+   Glyphs are ASCII so they stay in TerminalPlex, not a fallback. */
+.runner {
+  display: inline-grid;
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--dp-color-ink);
+  font-size: var(--dp-typography-small);
+  line-height: 1.15;
+}
+.runner span {
+  grid-area: 1 / 1;
+  white-space: pre;
+  opacity: 0;
+  animation: runner-frame .8s steps(1, end) infinite;
+}
+.runner span:nth-child(2) { animation-delay: .2s; }
+.runner span:nth-child(3) { animation-delay: .4s; }
+.runner span:nth-child(4) { animation-delay: .6s; }
+@keyframes runner-frame {
+  0% { opacity: 1; }
+  25%, 100% { opacity: 0; }
+}
+
+.spin {
+  display: inline-grid;
+  width: 1ch;
+  flex: 0 0 1ch;
+  line-height: 1;
+  color: var(--dp-color-ink);
+}
+.spin span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  animation: spin-frame 1s steps(1, end) infinite;
+}
+.spin span:nth-child(2) { animation-delay: .25s; }
+.spin span:nth-child(3) { animation-delay: .5s; }
+.spin span:nth-child(4) { animation-delay: .75s; }
+@keyframes spin-frame {
+  0% { opacity: 1; }
+  25%, 100% { opacity: 0; }
 }
 
 /* -------------------------------------------------------- menu
-   Eight real targets with a numbered gutter. Phone: 2 columns x 4
-   rows (44px min). Desktop: one row, sticky. */
+   Eight real targets. Phone: 2×4, each ≥44px. Desktop: one sticky
+   row. A 1px gap draws the dividers so cells never double-rule. */
 .menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: var(--dp-measure);
-  margin: 0 auto;
-  border-bottom: var(--dp-border-hairline) solid var(--dp-color-rule);
-  background: var(--dp-color-ground);
+  gap: 1px;
+  background: var(--dp-color-rule);
+  border-top: var(--dp-border-hairline) solid var(--dp-color-rule);
 }
 .menu button {
   display: flex;
   align-items: center;
   gap: 1ch;
   min-height: 44px;
-  padding: 10px var(--dp-page-pad);
-  background: transparent;
+  padding: 8px 1.25ch;
+  background: var(--dp-color-ground);
   border: 0;
-  border-top: var(--dp-border-hairline) solid var(--dp-color-rule);
   border-radius: 0;
   color: var(--dp-color-ink-muted);
   font-size: var(--dp-typography-label);
-  line-height: 1.3;
+  line-height: 1.2;
   text-align: left;
   overflow-wrap: normal;
   cursor: pointer;
+  transition: background-color 80ms linear, color 80ms linear;
 }
-.menu button:nth-child(odd) { border-right: var(--dp-border-hairline) solid var(--dp-color-rule); }
-.menu button:hover { color: var(--dp-color-emphasis); text-decoration: underline; text-underline-offset: 3px; }
+.menu button:hover { color: var(--dp-color-emphasis); }
 .menu button.active {
   background: var(--dp-color-ink);
   color: var(--dp-color-ground);
@@ -273,62 +326,58 @@ input, select, textarea { font-family: inherit; }
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
   .menu button {
-    padding: 10px 6px;
+    justify-content: center;
+    padding: 8px 4px;
     font-size: var(--dp-typography-small);
     white-space: nowrap;
-    border-bottom: 0;
   }
-  .menu button:nth-child(odd) { border-right: 0; }
-  .menu button { border-right: var(--dp-border-hairline) solid var(--dp-color-rule); }
-  .menu button:last-child { border-right: 0; }
 }
 
-/* -------------------------------------------------------- page + commands */
+/* -------------------------------------------------------- page + panels
+   Each command is a pane. The title sits on the top rule, the way a
+   TUI window title does. Full width at every size — the old side
+   gutter left a document column, not a console. */
 main {
   display: block;
-  width: 100%;
-  max-width: var(--dp-measure);
-  margin: 0 auto;
-  padding: 0 var(--dp-page-pad) var(--dp-spacing-section-compact);
+  padding: 16px 0 12px;
 }
 main:focus { outline: none; }
 
 .cmd {
-  display: grid;
-  row-gap: var(--dp-spacing-row-compact);
-  padding: var(--dp-spacing-row) 0;
-  border-top: var(--dp-border-hairline) solid var(--dp-color-rule);
+  position: relative;
+  margin: 22px 1ch 0;
+  padding: 12px 1ch 10px;
+  border: var(--dp-border-hairline) solid var(--dp-color-rule);
 }
-.cmd:first-of-type { border-top: 0; }
+.cmd:first-of-type { margin-top: 0; }
 .cmd-label {
-  font-size: var(--dp-typography-label);
+  position: absolute;
+  top: 0;
+  left: 1ch;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0 .7ch;
+  background: var(--dp-color-ground);
+  font-size: var(--dp-typography-small);
   font-weight: 500;
-  letter-spacing: .02em;
+  line-height: 1;
+  letter-spacing: 0;
   color: var(--dp-color-ink-muted);
 }
-.cmd-num { margin-right: 1ch; color: var(--dp-color-dim); }
+.cmd-num { margin-right: .7ch; color: var(--dp-color-dim); }
 .cmd-out { min-width: 0; }
-.cmd-out > * + * { margin-top: var(--dp-spacing-row-compact); }
+.cmd-out > * + * { margin-top: 12px; }
 
-/* Phone: label above output, output indented two characters. */
-.cmd-out { padding-left: var(--dp-spacing-gutter); }
-.cmd--flush .cmd-out { padding-left: 0; }
-
-@media (min-width: 540px) {
-  .cmd {
-    grid-template-columns: 14ch minmax(0, 1fr);
-    column-gap: var(--dp-spacing-column-gap);
-    align-items: start;
-  }
-  .cmd-out, .cmd--flush .cmd-out { padding-left: 0; }
+/* Calendar uses the window edge so seven columns still fit at 320. */
+.cmd--flush {
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-left: 0;
+  border-right: 0;
 }
-
-@media (min-width: 900px) {
-  .cmd {
-    grid-template-columns: 18ch minmax(0, 72ch);
-    column-gap: var(--dp-spacing-column-gap-wide);
-  }
-}
+.cmd--flush .cmd-label { left: 1.25ch; }
 
 /* -------------------------------------------------------- output text */
 .out-title {
@@ -393,7 +442,7 @@ main:focus { outline: none; }
 .fact dt {
   color: var(--dp-color-dim);
   font-size: var(--dp-typography-label);
-  letter-spacing: .06em;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 .fact dd { min-width: 0; color: var(--dp-color-ink); }
@@ -425,8 +474,8 @@ main:focus { outline: none; }
 .lines li::before { content: "-"; color: var(--dp-color-dim); }
 
 .kb {
-  border: var(--dp-border-hairline) solid var(--dp-color-rule);
-  padding: var(--dp-spacing-inset) 12px;
+  border: 0;
+  padding: 0;
 }
 .kb-head {
   display: flex;
@@ -482,6 +531,7 @@ main:focus { outline: none; }
   font-weight: 500;
   text-align: center;
   cursor: pointer;
+  transition: background-color 80ms linear, color 80ms linear, border-color 80ms linear;
 }
 .btn:hover {
   background: var(--dp-color-ink);
@@ -585,7 +635,12 @@ main:focus { outline: none; }
   text-align: center;
 }
 .ctl input[type="date"]:focus-visible { outline: 2px solid var(--dp-color-emphasis); outline-offset: 2px; }
-.ctl input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 6px; }
+.ctl input[type="date"]::-webkit-calendar-picker-indicator {
+  margin-left: 6px;
+  cursor: pointer;
+  opacity: 0.9;
+  filter: invert(1) sepia(1) saturate(5) hue-rotate(70deg) brightness(1.15);
+}
 
 /* Week and month: on a phone the title takes the full width and the
    [<] / [>] pair sits beneath it, so long phase names never hyphen-split
@@ -822,7 +877,7 @@ main:focus { outline: none; }
 .tbl th {
   font-size: var(--dp-typography-small);
   font-weight: 500;
-  letter-spacing: .06em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--dp-color-dim);
 }
@@ -858,7 +913,7 @@ main:focus { outline: none; }
 .field-label,
 .field > label {
   font-size: var(--dp-typography-label);
-  letter-spacing: .04em;
+  letter-spacing: 0;
   text-transform: uppercase;
   color: var(--dp-color-ink-muted);
 }
@@ -1057,26 +1112,43 @@ body.is-modal { overflow: hidden; }
 }
 .toast::before { content: ">"; color: var(--dp-color-ink); }
 
-/* -------------------------------------------------------- footer */
-.footer {
+/* -------------------------------------------------------- status bar */
+.statusbar {
   border-top: var(--dp-border-hairline) solid var(--dp-color-rule);
+  padding: 8px 1.25ch 10px;
   color: var(--dp-color-ink-muted);
   font-size: var(--dp-typography-small);
 }
-.dir {
-  display: grid;
-  gap: 6px;
-  padding-top: var(--dp-spacing-row-compact);
-  padding-bottom: calc(var(--dp-spacing-row) + env(safe-area-inset-bottom));
+.statusline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 1.25ch;
+  min-height: 44px;
 }
-.dir-row { display: grid; gap: 2px; }
-.dir-key { color: var(--dp-color-dim); letter-spacing: .08em; text-transform: uppercase; }
-.dir-val { min-width: 0; }
-@media (min-width: 540px) {
-  .dir-row { grid-template-columns: 10ch minmax(0, 1fr); gap: var(--dp-spacing-gutter); }
+.status-copy { min-width: 0; }
+.status-key {
+  margin-right: .6ch;
+  color: var(--dp-color-dim);
+  text-transform: uppercase;
+}
+.status-note {
+  margin-top: 2px;
+  color: var(--dp-color-dim);
+  line-height: 1.4;
+}
+.statusbar .link {
+  min-height: 44px;
+  padding: 8px 0;
+  font-size: var(--dp-typography-small);
 }
 
 /* -------------------------------------------------------- motion */
 @media (prefers-reduced-motion: reduce) {
   .cursor { animation: none; }
+  .spin span,
+  .runner span { animation: none; opacity: 0; }
+  .spin span:first-child,
+  .runner span:first-child { opacity: 1; }
+  .btn, .menu button, .nav-btn, .status-btn { transition: none; }
 }

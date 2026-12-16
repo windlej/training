@@ -15,25 +15,29 @@ shell is `index.html`.
 
 ## 1. Core feeling
 
-**A useful session manual, rendered as a terminal.** One continuous black page in
-green IBM Plex Mono, arranged as **commands and their output**. Every view is a
-stack of numbered commands — `01 today`, `02 session`, `03 steps` — with a
-character-aligned command gutter beside a wider output column. Thin green rules
-separate commands; white is strong emphasis; a small ANSI palette marks real
-session and status semantics.
+**A useful session console.** One framed window in green IBM Plex Mono: a title
+bar, a tab strip, then a stack of panes. Each pane is a numbered command —
+`01 today`, `02 session`, `03 steps` — with the title sitting on the top rule.
+White is strong emphasis. A small ANSI palette marks real session and status
+semantics. Supporting copy is a quieter green than the chrome, so the page is
+not one flat laser.
 
-The identity is a **character wordmark** (`TLOG`, derived from "Training Log")
-plus the real name, the current date, and the week/phase that frames the page.
+The identity is the real name `training log`, a block cursor, and a small ASCII
+runner in the title bar. Date, week, and phase are separate lines so a long
+phase name wraps as a phrase, not mid-token.
 
-**It is not** a shell emulator: there is no prompt, no typed input, no fake
-logs, no invented file paths, flags, statuses, or metrics. Every
-command-shaped control is a real button or link that does the real thing. The
-labels name content (`01 week`, `02 days`, `03 markers`), they do not claim
-functionality the app lacks.
+**It is not** a shell emulator, and it is not a CRT costume. There is no prompt,
+no typed input, no fake logs, no invented file paths, flags, statuses, or
+metrics. No scanlines, glow, or glitch. No box-drawing glyphs either: the
+webfont subset does not include U+2500, so a `┌─┐` falls back to a different
+mono and misaligns. Frames are CSS rules. Every command-shaped control is a
+real button or link that does the real thing. The labels name content
+(`01 week`, `02 days`, `03 markers`), they do not claim functionality the app
+lacks.
 
-**Mobile first.** The phone layout is the default: one column, label above
-output, output indented two characters. Desktop only widens the gutter and moves
-output to the right.
+**Mobile first.** The phone layout is the default: full-width panes, title on
+the rule, output inside the pane. Desktop does not grow a side gutter — a
+gutter reads as a document, not a console. The window measure stays `94ch`.
 
 ---
 
@@ -45,10 +49,10 @@ No colored backgrounds except reverse video for selection.
 
 | Token | Hex | Role |
 |-------|-----|------|
-| `--dp-color-ground` | `#000000` | Page ground |
+| `--dp-color-ground` | `#070a07` | Page ground (near-black, slight green) |
 | `--dp-color-ink` | `#66ff66` | Primary green: chrome, labels, active |
-| `--dp-color-ink-muted` | `#58ca58` | Supporting text |
-| `--dp-color-rule` | `#255325` | Quiet rules and separators |
+| `--dp-color-ink-muted` | `#4aaa4a` | Supporting text. Quieter than ink so chrome has depth. ~6.7:1 on ground. |
+| `--dp-color-rule` | `#3f8f3f` | Frames and separators. ~4.9:1 on ground, so a 1px rule reads as a drawn pane. |
 | `--dp-color-emphasis` | `#ffffff` | Strong emphasis, selected text |
 | `--dp-color-dim` | `#8a8a8a` | Rest, disabled, tertiary |
 | `--dp-color-cyan` | `#5fd7ff` | Easy / Z2, informational |
@@ -60,11 +64,9 @@ No colored backgrounds except reverse video for selection.
 | `--dp-color-red` | `#ff5f5f` | Race / test / skipped |
 
 No `color-mix`, no `rgba`, no gradients, no second hue. `transparent` is the only
-other value used. Form controls borrow `--dp-color-dim` through
-`--dp-control-border` because their 1px boundary is the only thing showing the
-hit area: it measures 6.08:1 against black, where `--dp-color-rule` (the quiet
-separator, 2.34:1) would fail WCAG 1.4.11. That keeps the count at 13 colours —
-no fourteenth token was added.
+other value used. Frames, buttons, and inputs share `--dp-color-rule` through
+`--dp-control-border`. The rule clears WCAG 1.4.11 against the ground (~4.9:1),
+so no fourteenth border colour was added.
 
 ### Session-kind mapping
 
@@ -120,9 +122,8 @@ only signal — every token carries a bracketed word or symbol plus a legend.
   no gradients, no blur, no texture, no CRT curvature.
 - **Shape:** `--dp-radius-control: 0`. Every field, button, cell, panel, and
   modal is square. No pills.
-- Layout measure: content `94ch` max (`18ch` gutter + `4ch` gap + `72ch` output
-  on desktop), centered.
-- Safe areas: `env(safe-area-inset-*)` on masthead, modal header, toast, footer.
+- Layout measure: content `94ch` max, centered, inside one window frame.
+- Safe areas: `env(safe-area-inset-*)` on the window, modal header, and toast.
 
 ---
 
@@ -130,20 +131,21 @@ only signal — every token carries a bracketed word or symbol plus a legend.
 
 ### Shell
 
-1. **Masthead** — character wordmark (`TLOG`, ASCII, `aria-hidden`), the real
-   name `training log` as the `h1`, a single blinking cursor, and two fact lines
-   (date, current week/phase). Not sticky.
-2. **Menu** — eight real targets in one `nav` with a numbered gutter:
+1. **Title bar** — `tlog` sits on the top rule. The `h1` is `training log` with
+   a block cursor. Beside it, a 7×3 ASCII runner (`aria-hidden`). Under the
+   name: date (always today), week, and phase on their own lines. Not sticky.
+2. **Menu** — eight real targets in one `nav`:
    `01 today  02 week  03 calendar  04 journal  05 progress  06 plan
-   07 paces  08 data`. Phone/tablet: two columns, four rows, each ≥44px tall.
-   Desktop (≥900px): one row, sticky, 14px labels.
-   Active view: reverse video plus `aria-current="page"`.
+   07 paces  08 data`. Phone: two columns, four rows, each ≥44px. Dividers are
+   a 1px gap, not doubled borders. Desktop (≥900px): one sticky row, 14px
+   labels. Active view: reverse video plus `aria-current="page"`.
    `paces` and `data` are real buttons that open their dialogs.
-3. **`main#app`** — the current view, built from commands.
-4. **Footer** — a directory-style list of real facts (storage, backup, schedule)
-   with a real `[open data]` button.
+3. **`main#app`** — the current view, built from panes.
+4. **Status bar** — a real status line: ASCII spinner, `local` (logs stay in
+   this browser), a `[data]` button, and one note about export and the
+   repeating-week fallback. No invented metrics.
 
-### Command gutter
+### Panes
 
 Every section is:
 
@@ -154,14 +156,11 @@ Every section is:
 </section>
 ```
 
-- **Desktop (≥900px):** `18ch | minmax(0, 72ch)`, gap `4ch`.
-- **Tablet (540–899px):** `14ch | 1fr`, gap `3ch`. The gutter fits the longest
-  label (`02 kettlebell`), so labels never break mid-word.
-- **Phone (<540px):** one column; the label sits above its output and the output
-  is indented `2ch` (calendar opts out with `.cmd--flush`).
-- The first command has no top rule (the menu's bottom rule is the separator).
-- Gap between commands (`27px` padding + rule) is larger than the gap between
-  lines of output.
+- The label is positioned on the top rule (ground knockout), at every width.
+- Panes are inset `1ch` from the window. `.cmd--flush` (the calendar month)
+  drops the side inset and side borders so seven columns still fit at 320px.
+- Gap between panes is larger than the gap between lines inside a pane.
+- The kettlebell block does not draw a second frame inside its pane.
 
 ### Output patterns in use
 
@@ -202,8 +201,8 @@ Every section is:
 - **Session panel** — display-size white session title, then an aligned fact
   table: DATE, WEEK, TYPE (token + kind word), TIME, INTENSITY, PACE, STATUS.
   The masthead and the DATE row already say "today", so there is no kicker.
-- **Kettlebell block** — a `1px` bordered section headed by `[KB A]` + real name,
-  with `-` set lines. No background.
+- **Kettlebell block** — headed by `[KB A]` + real name, with `-` set lines.
+  No second border; the pane is the frame.
 - **Log form** — status buttons show `[ ]`/`[x]` + label and `aria-pressed`;
   selected states are reverse video in the status colour. Duration, distance,
   RPE range (with `<output>` and hint), feel, notes. Save is a filled green
@@ -242,12 +241,15 @@ There is no icon system: functional glyphs are text (`[<]`, `[>]`, `[x]`, `[+]`,
 
 ## 7. Motion
 
-- **One animation:** the masthead cursor blinks at `--dp-motion-cursor` (1.2s)
-  with discrete steps.
-- `prefers-reduced-motion: reduce` stops the blink; the cursor stays solid.
-- Everything else is still and immediate: no rise, hover lift, modal pop,
-  transitions, gradient shifts, or background motion. Nothing types itself out
-  and no invented log streams play.
+- **Cursor** blinks at `--dp-motion-cursor` (1.2s), discrete steps.
+- **Runner** in the title bar: four ASCII frames, 0.8s, `steps(1)`. Decorative,
+  `aria-hidden`. Glyphs stay in the loaded font (`o / | \ `), so a fallback
+  mono cannot shift the frame.
+- **Status spinner** `| / - \` on the status line, 1s, discrete steps. It is a
+  liveness mark, not a metric.
+- `prefers-reduced-motion: reduce` freezes all three on their first frame.
+- Nothing else moves: no rise, hover lift, modal pop, gradient shifts, typed-out
+  logs, or invented output. Hover colour changes are 80ms and also stop.
 
 ---
 
@@ -279,12 +281,15 @@ There is no icon system: functional glyphs are text (`[<]`, `[>]`, `[x]`, `[+]`,
 ## 9. Anti-patterns — do not do
 
 - Fake shell prompts, commands, logs, file paths, flags, statuses, or metrics.
-- Gradients, glow, gloss, backdrop blur, textures, CRT curvature, scan lines.
+- Gradients, glow, gloss, backdrop blur, textures, CRT curvature, scan lines, glitch.
+- Box-drawing or braille glyphs as chrome. They are outside the webfont subset
+  and fall back to a different mono, which is how a TUI starts to look rough.
 - Rounded cards, pills, chips with backgrounds, colored page furniture.
+- A second frame inside a pane (nested boxes).
 - Lucide/SVG icon sets, emoji icons, mixed families.
 - Colour as the only signal; accent colour on borders or headings.
 - Animating typing, layout, or invented output.
-- Horizontal scrolling at any width; ASCII art that doesn't fit 320px.
+- Horizontal scrolling at any width; ASCII that doesn't fit 320px.
 - Tables that require sideways scrolling on a phone.
 
 ---
@@ -340,3 +345,9 @@ the page loaded inside a fixed-width iframe (or device emulation).
   the Week load chart, 12-week volume bullets (replacing the old bar rows), an
   RPE dot plot, and a per-phase load column in the Plan table. Captions carry
   the window and units; every plot is `aria-hidden` with a text alternative.
+- **2026-12-15** — Console pass. Dropped the figlet banner and the side gutter.
+  One window: title bar, tab strip (1px gap dividers), panes with titles on the
+  rule, status line. Quieter muted green (`#4aaa4a`) and a readable rule
+  (`#3f8f3f`). ASCII runner plus status spinner; both freeze under reduced
+  motion. Header week and phase are separate lines so the plan name no longer
+  breaks as `12-plan`.

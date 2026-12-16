@@ -3,9 +3,9 @@
           (schedule/weeks/phases) with an A/B weekly fallback out of range.
    Logs:  localStorage, export/import as JSON or CSV.
 
-   Interface: a dark, monospaced session manual. Every view is a stack of
-   commands — a numbered gutter label (`01 today`) beside its output column.
-   The labels name real content; there is no shell and no invented output. */
+   Interface: one console. A title bar, a tab strip, bordered panels whose
+   titles sit on the rule, and a status line. Labels name real content.
+   There is no shell prompt and no invented output. */
 (function () {
   "use strict";
 
@@ -929,8 +929,16 @@
     return iso + " " + parseISO(iso).toLocaleDateString(undefined, { weekday: "short" }).toLowerCase();
   }
   function render() {
-    var sub = document.getElementById("brand-sub");
-    if (sub) sub.textContent = weekLabel(state.selectedDate) + " · 12-month plan";
+    var iso = state.selectedDate;
+    var sched = schedFor(iso);
+    var weekEl = document.getElementById("brand-week");
+    var phaseEl = document.getElementById("brand-phase");
+    if (weekEl) {
+      weekEl.textContent = sched && sched.week != null
+        ? "week " + sched.week
+        : "week " + variantFor(iso);
+    }
+    if (phaseEl) phaseEl.textContent = sched && sched.phase ? sched.phase : "repeating week";
     var sd = document.getElementById("session-date");
     if (sd) sd.textContent = barDate(todayISO());
     if (state.view === "day") renderDay();
