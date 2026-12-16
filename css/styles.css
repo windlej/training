@@ -331,8 +331,8 @@ input, select, textarea { font-family: inherit; }
 }
 
 /* -------------------------------------------------------- menu
-   Eight real targets. Phone: 2×4, each ≥44px. Desktop: one sticky
-   row. A 1px gap draws the dividers so cells never double-rule. */
+   Eight real targets, each ≥44px. Phone: 4×2. Tablet: 2×4. Desktop:
+   one sticky row. A 1px gap draws the dividers so cells never double-rule. */
 .menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -365,6 +365,18 @@ input, select, textarea { font-family: inherit; }
 }
 .menu-num { color: var(--dp-color-dim); }
 .menu button.active .menu-num { color: var(--dp-color-ground); }
+
+/* Phone: 4×2 and names only, so the session starts higher up. */
+@media (max-width: 639px) {
+  .menu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .menu button {
+    justify-content: center;
+    padding: 8px 2px;
+    font-size: var(--dp-typography-small);
+    text-align: center;
+  }
+  .menu-num { display: none; }
+}
 
 @media (min-width: 900px) {
   .menu {
