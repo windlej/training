@@ -8,9 +8,10 @@
   <title>Training Log · Run + Kettlebell</title>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23070a07'/%3E%3Crect x='5.5' y='5.5' width='21' height='21' fill='none' stroke='%2366ff66' stroke-width='1.5'/%3E%3Crect x='9' y='13' width='7' height='2' fill='%2366ff66'/%3E%3Crect x='18' y='13' width='2' height='10' fill='%2366ff66'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="css/styles.css?v=7" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
+  <pre class="topo" aria-hidden="true"></pre>
   <a class="skip" href="#app">skip to content</a>
 
   <div class="term">
@@ -23,8 +24,8 @@
           <p class="titlebar-meta"><span class="factkey">week</span> <span id="brand-week">—</span></p>
           <p class="titlebar-phase" id="brand-phase"></p>
         </div>
-        <!-- Four equal 7×3 frames. Glyphs stay inside the loaded mono subset. -->
-        <div class="runner" aria-hidden="true"><span>  o    &#10; /|\   &#10; / \   </span><span>  o    &#10; /|\   &#10;/ \    </span><span>   o   &#10;  /|\  &#10;  / \  </span><span>   o   &#10;  /|\  &#10;   / \ </span></div>
+        <!-- One column per plan week; js/app.js draws it from window.PLAN. -->
+        <pre class="terrain" aria-hidden="true"></pre>
       </div>
     </header>
 
@@ -63,7 +64,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="data/plan.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="data/plan.js?v=9"></script>
+  <script src="js/app.js?v=9"></script>
 </body>
 </html>

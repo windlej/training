@@ -10,7 +10,11 @@
   "use strict";
 
   var PLAN = window.PLAN;
+  var terrain = document.querySelector(".terrain"), terrainKey = "";
+  // No weeks, no strip — and no space held for it.
+  if (terrain && !(PLAN && PLAN.weeks && PLAN.weeks.length)) { terrain.remove(); terrain = null; }
   if (!PLAN || !PLAN.meta || !PLAN.template) {
+    if (terrain) terrain.remove();
     document.getElementById("app").innerHTML =
       '<p class="empty-state">Plan data did not load. Check that <code>data/plan.js</code> is present, then reload.</p>';
     return;
@@ -70,10 +74,13 @@
 
   // Sun->Sat weeks alternate A/B, keyed off a fixed Sunday anchor.
   function variantFor(iso) {
-    var weeks = Math.round((parseISO(iso) - parseISO(ANCHOR)) / 604800000);
+    var weeks = Math.round((parseISO(weekStart(iso)) - parseISO(weekStart(ANCHOR))) / 604800000);
     return (((weeks % 2) + 2) % 2) === 0 ? "A" : "B";
   }
   function weekStart(iso) { return addDays(iso, -parseISO(iso).getDay()); }
+  // Plan weeks run Mon->Sun but the Week view shows Sun->Sat, so a displayed
+  // week takes its number and phase from its Monday.
+  function weekMonday(iso) { return addDays(weekStart(iso), 1); }
   // The dated 12-month schedule (PLAN.schedule) wins when a date is covered;
   // otherwise fall back to the repeating A/B template so any date resolves.
   function schedFor(iso) { return (PLAN.schedule && PLAN.schedule[iso]) || null; }
@@ -273,6 +280,12 @@
       out.push('<span class="axis">' + padLeft("", axis) + "  " + labels.join(" ").replace(/\s+$/, "") + "</span>");
     }
     return out.join("\n");
+  }
+  // Legend keys that wrap between entries, never inside one.
+  function noteKeys(keys) {
+    return keys.map(function (k, i) {
+      return '<span class="legend-item">' + esc(k) + (i < keys.length - 1 ? " ·" : "") + "</span>";
+    }).join(" ");
   }
   function figure(title, body, note, bars) {
     return '<figure class="figure">' +
@@ -589,7 +602,7 @@
     var html = section("week",
       '<div class="ctl ctl--stack">' +
         '<button type="button" class="nav-btn" data-action="week-prev" aria-label="Previous week">[&lt;]</button>' +
-        '<div class="ctl-mid"><span class="ctl-title">' + esc(weekLabel(start)) + "</span>" +
+        '<div class="ctl-mid"><span class="ctl-title">' + esc(weekLabel(weekMonday(start))) + "</span>" +
           '<p class="ctl-sub">' + esc(fmtShort(start)) + " – " + esc(fmtShort(addDays(start, 6))) + " · " +
             (loadBits.length ? loadBits.join(" · ") : "no quality days") + "</p></div>" +
         '<button type="button" class="nav-btn" data-action="week-next" aria-label="Next week">[&gt;]</button>' +
@@ -629,7 +642,7 @@
       var mins = d.runMin || 0;
       maxVal = Math.max(maxVal, mins);
       total += mins;
-      var ch = st === "done" ? "#" : st === "modified" ? "+" : st === "skipped" ? "!" : ":";
+      var ch = st === "done" ? "#" : st === "modified" ? "+" : st === "skipped" ? "!" : "=";
       cols.push({ v: mins, ch: ch });
       labels.push(d.weekday.charAt(0));
     }
@@ -637,7 +650,7 @@
     var sc = minuteScale(maxVal);
     return figure("planned running minutes · " + esc(fmtMin(total)) + " total",
       columnChart(cols, { step: sc.step, rows: sc.rows, labels: labels }),
-      "# done · + modified · ! skipped · : planned");
+      noteKeys(["# done", "+ modified", "! skipped", "= planned"]));
   }
   function isQuality(kind) { return kind === "threshold" || kind === "vo2" || kind === "speed"; }
 
@@ -766,7 +779,7 @@
     var completion = trainable ? Math.round((completed / trainable) * 100) : 0;
     var notLogged = trainable - completed - skipped;
 
-    var html = '<p class="view-note">since ' + esc(fmtShort(startISO)) + " · " + esc(weekLabel(today)) + "</p>";
+    var html = '<p class="view-note"><span>since ' + esc(fmtShort(startISO)) + " · " + esc(weekLabel(today)) + "</span></p>";
 
     html += section("totals", facts([
       ["completion", '<span class="stat-v">' + completion + '%</span> <code class="bar tok--done">' + barMarkup(completed, trainable) + '</code> <span class="fact-note">' + completed + "/" + trainable + " trainable</span>"],
@@ -797,8 +810,15 @@
   }
   function renderWeeklyVolume(today) {
     var thisWeek = weekStart(today);
+    // Up to 12 weeks, none earlier than plan week 1 or the oldest log.
+    var oldest = Object.keys(store.logs).sort()[0];
+    var first = weekStart(oldest && oldest < ANCHOR ? oldest : ANCHOR);
     var rows = [];
-    for (var i = 11; i >= 0; i--) rows.push(addDays(thisWeek, -7 * i));
+    for (var i = 11; i >= 0; i--) {
+      var wk = addDays(thisWeek, -7 * i);
+      if (wk >= first) rows.push(wk);
+    }
+    if (!rows.length) return "";
     var maxVal = 0;
     var data = rows.map(function (start) {
       var planned = 0, actual = 0;
@@ -819,7 +839,8 @@
         '<span class="bar-val">' + esc(fmtMinShort(r.actual)) +
           '<span class="bar-count">/' + esc(fmtMinShort(r.planned)) + "</span></span></div>";
     });
-    return figure("last 12 weeks · minutes", html, "fill = logged · | = planned", true);
+    var span = rows.length === 1 ? "this week" : "last " + rows.length + " weeks";
+    return figure(span + " · minutes", html, noteKeys(["fill = logged", "| = planned"]), true);
   }
   function renderRpeTrend() {
     var pts = Object.keys(store.logs).filter(function (k) { return store.logs[k].rpe; })
@@ -924,23 +945,66 @@
     }));
   }
 
+  /* ------------------------------------------------------------- header
+     Week, phase, today's date, and the terrain strip: one column per plan
+     week, height from that week's planned run minutes. Green is done or now,
+     rule green is ahead, white is the week being browsed. */
+  function weekIndex(iso) {
+    for (var i = 0; i < PLAN.weeks.length; i++) {
+      if (iso >= PLAN.weeks[i].start && iso <= PLAN.weeks[i].end) return i;
+    }
+    return -1;
+  }
+  function renderTerrain(today, viewed) {
+    if (!terrain) return;
+    var weeks = PLAN.weeks, now = weekIndex(today), view = weekIndex(viewed);
+    var past = weeks.filter(function (w) { return w.end < today; }).length;
+    var key = past + "|" + now + "|" + view;
+    if (key === terrainKey) return;
+    terrainKey = key;
+    var max = Math.max.apply(null, weeks.map(function (w) { return w.totalRunMin; }));
+    var levels = weeks.map(function (w) { return Math.round((w.totalRunMin / max) * 15); }); // 0-15
+    function span(text, cls) { return cls ? '<span class="' + cls + '">' + text + "</span>" : text; }
+    var html = "";
+    for (var row = 3; row >= 0; row--) {
+      var run = "", runCls = "";
+      for (var i = 0; i < weeks.length; i++) {
+        var top = Math.floor(levels[i] / 4), marked = i === now || i === view;
+        var ch = row > top ? " "
+          : row === top ? (marked ? "^" : "_.-'".charAt(levels[i] % 4))
+          : (marked ? "|" : ":");
+        var cls = i === view && i !== now ? "terrain-view" : (i === now || i < past) ? "terrain-done" : "";
+        if (cls !== runCls) { html += span(run, runCls); run = ""; runCls = cls; }
+        run += ch;
+      }
+      html += span(run, runCls) + (row ? "\n" : "");
+    }
+    terrain.innerHTML = html;
+    terrain.classList.add("is-live"); // the reveal runs once, on first draw
+  }
+  function renderHeader() {
+    // In the Week view, the header and terrain describe the displayed week.
+    var iso = state.view === "week" ? weekMonday(state.selectedDate) : state.selectedDate;
+    var sched = schedFor(iso), today = todayISO();
+    var weekEl = document.getElementById("brand-week");
+    var phaseEl = document.getElementById("brand-phase");
+    var dateEl = document.getElementById("session-date");
+    if (weekEl) {
+      weekEl.textContent = sched && sched.week != null && PLAN.weeks
+        ? sched.week + " / " + PLAN.weeks.length
+        : "week " + variantFor(iso);
+    }
+    if (phaseEl) phaseEl.textContent = sched && sched.phase ? sched.phase : "repeating week";
+    if (dateEl) dateEl.textContent = barDate(today);
+    renderTerrain(today, iso);
+  }
+
   /* ------------------------------------------------------------- router */
   function barDate(iso) {
     return iso + " " + parseISO(iso).toLocaleDateString(undefined, { weekday: "short" }).toLowerCase();
   }
   function render() {
-    var iso = state.selectedDate;
-    var sched = schedFor(iso);
-    var weekEl = document.getElementById("brand-week");
-    var phaseEl = document.getElementById("brand-phase");
-    if (weekEl) {
-      weekEl.textContent = sched && sched.week != null
-        ? "week " + sched.week
-        : "week " + variantFor(iso);
-    }
-    if (phaseEl) phaseEl.textContent = sched && sched.phase ? sched.phase : "repeating week";
-    var sd = document.getElementById("session-date");
-    if (sd) sd.textContent = barDate(todayISO());
+    renderHeader();
     if (state.view === "day") renderDay();
     else if (state.view === "week") renderWeek();
     else if (state.view === "calendar") renderCalendar();
@@ -1219,8 +1283,8 @@
       case "day-prev": selectDate(addDays(state.selectedDate, -1), "day"); break;
       case "day-next": selectDate(addDays(state.selectedDate, 1), "day"); break;
       case "go-today": selectDate(todayISO(), "day"); break;
-      case "week-prev": selectDate(addDays(weekStart(state.selectedDate), -7), "week"); break;
-      case "week-next": selectDate(addDays(weekStart(state.selectedDate), 7), "week"); break;
+      case "week-prev": selectDate(addDays(weekMonday(state.selectedDate), -7), "week"); break;
+      case "week-next": selectDate(addDays(weekMonday(state.selectedDate), 7), "week"); break;
       case "cal-prev": shiftMonth(-1); break;
       case "cal-next": shiftMonth(1); break;
       case "open-day": selectDate(t.dataset.date, "day"); break;
@@ -1308,4 +1372,70 @@
   })();
   render();
   window.__tp = { store: store, state: state, render: render, dayFor: dayFor };
+})();
+
+/* Contour field behind the page. Draws only when its input changes (scroll,
+   tap, or a new size); idle = no work. Decoration only, never data. */
+(function () {
+  "use strict";
+  var el = document.querySelector(".topo");
+  if (!el) return;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var CW = 7.2, CH = 13, STEP = 14, LEVEL = 0.85; // cell w/h, scroll px per step, contour spacing
+  var cols, rows, queued = false, last = "", a = [], b = [];
+  var bump = { x: 0, y: 0, h: 0 }, timer = 0;
+  function size() {
+    var c = Math.ceil(el.clientWidth / CW) + 1, r = Math.ceil(el.clientHeight / CH) + 1;
+    if (c === cols && r === rows) return;
+    cols = c; rows = r; last = ""; ask();
+  }
+  function height(x, y, oy) {
+    var u = x * CW / 100, v = (y * CH + oy) / 100;
+    var h = 1.5 * Math.sin(u * 0.9 + 0.6 * Math.sin(v * 0.7)) +
+      1.3 * Math.cos(v * 0.8 - u * 0.35 + 1) +
+      0.7 * Math.sin(u * 1.7 + v * 1.1 + 2);
+    if (bump.h) {
+      var dx = x * CW - bump.x, dy = y * CH - bump.y;
+      h += bump.h * Math.exp(-(dx * dx + dy * dy) / 6500);
+    }
+    return Math.floor((h + 9) / LEVEL);
+  }
+  function draw() {
+    queued = false;
+    var s = calm.matches ? 0 : Math.round(window.scrollY / STEP);
+    var key = s + "|" + bump.h + "|" + bump.x + "|" + bump.y;
+    if (key === last) return;
+    last = key;
+    var oy = s * STEP * 0.35, out = "", x, y, t;
+    for (x = 0; x <= cols; x++) a[x] = height(x, 0, oy);
+    for (y = 0; y < rows; y++) {
+      for (x = 0; x <= cols; x++) b[x] = height(x, y + 1, oy);
+      for (x = 0; x < cols; x++) {
+        var r = a[x + 1] - a[x], d = b[x] - a[x]; // level change right / down
+        out += r && d ? (r * d > 0 ? "/" : "\\") : r ? "|" : d ? "-" : " ";
+      }
+      out += "\n"; t = a; a = b; b = t;
+    }
+    el.textContent = out;
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+  function settle() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      bump.h = bump.h > 0.4 ? +(bump.h - 0.4).toFixed(1) : 0;
+      ask();
+      if (bump.h) settle();
+    }, 90);
+  }
+  function press(e) {
+    if (calm.matches) return;
+    bump.x = Math.round(e.clientX / CW) * CW;
+    bump.y = Math.round(e.clientY / CH) * CH;
+    bump.h = 3.2;
+    ask(); settle();
+  }
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("pointerdown", press, { passive: true });
+  window.addEventListener("resize", size);
+  size();
 })();
