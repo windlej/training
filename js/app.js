@@ -274,6 +274,12 @@
     }
     return out.join("\n");
   }
+  // Legend keys that wrap between entries, never inside one.
+  function noteKeys(keys) {
+    return keys.map(function (k, i) {
+      return '<span class="legend-item">' + esc(k) + (i < keys.length - 1 ? " ·" : "") + "</span>";
+    }).join(" ");
+  }
   function figure(title, body, note, bars) {
     return '<figure class="figure">' +
       '<figcaption class="fig-cap">' + esc(title) + "</figcaption>" +
@@ -637,7 +643,7 @@
     var sc = minuteScale(maxVal);
     return figure("planned running minutes · " + esc(fmtMin(total)) + " total",
       columnChart(cols, { step: sc.step, rows: sc.rows, labels: labels }),
-      "# done · + modified · ! skipped · : planned");
+      noteKeys(["# done", "+ modified", "! skipped", ": planned"]));
   }
   function isQuality(kind) { return kind === "threshold" || kind === "vo2" || kind === "speed"; }
 
@@ -766,7 +772,7 @@
     var completion = trainable ? Math.round((completed / trainable) * 100) : 0;
     var notLogged = trainable - completed - skipped;
 
-    var html = '<p class="view-note">since ' + esc(fmtShort(startISO)) + " · " + esc(weekLabel(today)) + "</p>";
+    var html = '<p class="view-note"><span>since ' + esc(fmtShort(startISO)) + " · " + esc(weekLabel(today)) + "</span></p>";
 
     html += section("totals", facts([
       ["completion", '<span class="stat-v">' + completion + '%</span> <code class="bar tok--done">' + barMarkup(completed, trainable) + '</code> <span class="fact-note">' + completed + "/" + trainable + " trainable</span>"],
@@ -819,7 +825,7 @@
         '<span class="bar-val">' + esc(fmtMinShort(r.actual)) +
           '<span class="bar-count">/' + esc(fmtMinShort(r.planned)) + "</span></span></div>";
     });
-    return figure("last 12 weeks · minutes", html, "fill = logged · | = planned", true);
+    return figure("last 12 weeks · minutes", html, noteKeys(["fill = logged", "| = planned"]), true);
   }
   function renderRpeTrend() {
     var pts = Object.keys(store.logs).filter(function (k) { return store.logs[k].rpe; })
