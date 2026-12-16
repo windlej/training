@@ -1356,3 +1356,69 @@
   render();
   window.__tp = { store: store, state: state, render: render, dayFor: dayFor };
 })();
+
+/* Contour field behind the page. Draws only when its input changes (scroll,
+   tap, or a new size); idle = no work. Decoration only, never data. */
+(function () {
+  "use strict";
+  var el = document.querySelector(".topo");
+  if (!el) return;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var CW = 7.2, CH = 13, STEP = 14, LEVEL = 0.85; // cell w/h, scroll px per step, contour spacing
+  var cols, rows, queued = false, last = "", a = [], b = [];
+  var bump = { x: 0, y: 0, h: 0 }, timer = 0;
+  function size() {
+    var c = Math.ceil(el.clientWidth / CW) + 1, r = Math.ceil(el.clientHeight / CH) + 1;
+    if (c === cols && r === rows) return;
+    cols = c; rows = r; last = ""; ask();
+  }
+  function height(x, y, oy) {
+    var u = x * CW / 100, v = (y * CH + oy) / 100;
+    var h = 1.5 * Math.sin(u * 0.9 + 0.6 * Math.sin(v * 0.7)) +
+      1.3 * Math.cos(v * 0.8 - u * 0.35 + 1) +
+      0.7 * Math.sin(u * 1.7 + v * 1.1 + 2);
+    if (bump.h) {
+      var dx = x * CW - bump.x, dy = y * CH - bump.y;
+      h += bump.h * Math.exp(-(dx * dx + dy * dy) / 6500);
+    }
+    return Math.floor((h + 9) / LEVEL);
+  }
+  function draw() {
+    queued = false;
+    var s = calm.matches ? 0 : Math.round(window.scrollY / STEP);
+    var key = s + "|" + bump.h + "|" + bump.x + "|" + bump.y;
+    if (key === last) return;
+    last = key;
+    var oy = s * STEP * 0.35, out = "", x, y, t;
+    for (x = 0; x <= cols; x++) a[x] = height(x, 0, oy);
+    for (y = 0; y < rows; y++) {
+      for (x = 0; x <= cols; x++) b[x] = height(x, y + 1, oy);
+      for (x = 0; x < cols; x++) {
+        var r = a[x + 1] - a[x], d = b[x] - a[x]; // level change right / down
+        out += r && d ? (r * d > 0 ? "/" : "\\") : r ? "|" : d ? "-" : " ";
+      }
+      out += "\n"; t = a; a = b; b = t;
+    }
+    el.textContent = out;
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+  function settle() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      bump.h = bump.h > 0.4 ? +(bump.h - 0.4).toFixed(1) : 0;
+      ask();
+      if (bump.h) settle();
+    }, 90);
+  }
+  function press(e) {
+    if (calm.matches) return;
+    bump.x = Math.round(e.clientX / CW) * CW;
+    bump.y = Math.round(e.clientY / CH) * CH;
+    bump.h = 3.2;
+    ask(); settle();
+  }
+  window.addEventListener("scroll", ask, { passive: true });
+  window.addEventListener("pointerdown", press, { passive: true });
+  window.addEventListener("resize", size);
+  size();
+})();
