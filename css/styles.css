@@ -7,7 +7,7 @@
    emphasis. ANSI accents mark real session/status semantics
    only — never page furniture.
 
-   13 colours (ANSI/neofetch-ish), flat and square:
+   14 colours (ANSI/neofetch-ish), flat and square:
      ground  #070a07  page (near-black, slight green)
      ink     #66ff66  chrome, values, active
      muted   #4aaa4a  supporting text (quieter than ink)
@@ -21,13 +21,17 @@
      orange  #ff875f  VO2 / Z5
      magenta #d787ff  speed / strides
      red     #ff5f5f  race / test / skipped
+     relief  #143014  contour texture only
 
    Rejected: gradients, gloss, backdrop blur, pills, shadows,
-   rounded corners, textures, CRT curvature, scanlines, glow,
-   Lucide icons, box-drawing glyphs (the webfont subset does
-   not include them — CSS rules are the frame), fake shell
-   output. Motion: a block cursor and a status spinner.
-   No glitch and no typed-out logs.
+   rounded corners, CRT curvature, scanlines, glow, Lucide
+   icons, box-drawing glyphs (the webfont subset does not
+   include them — CSS rules are the frame), fake shell output.
+   The one texture is the ASCII contour field behind the page.
+
+   Motion: a block cursor, a status spinner, a one-time reveal
+   of the terrain strip, and the contour field answering scroll
+   and tap. No glitch and no typed-out logs.
    ============================================================ */
 
 /* IBM Plex Mono, exposed to the system as "TerminalPlex" so every token

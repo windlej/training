@@ -22,9 +22,13 @@ White is strong emphasis. A small ANSI palette marks real session and status
 semantics. Supporting copy is a quieter green than the chrome, so the page is
 not one flat laser.
 
-The identity is the real name `training log`, a block cursor, and a small ASCII
-runner in the title bar. Date, week, and phase are separate lines so a long
-phase name wraps as a phrase, not mid-token.
+The identity is the real name `training log`, a block cursor, and the terrain
+strip: the plan's own weekly volume drawn as an elevation profile. Date, week,
+and phase are separate lines so a long phase name wraps as a phrase, not
+mid-token.
+
+Behind the page is one quiet contour field, a topographic map in ASCII. It is
+dark enough to ignore while reading.
 
 **It is not** a shell emulator, and it is not a CRT costume. There is no prompt,
 no typed input, no fake logs, no invented file paths, flags, statuses, or
@@ -41,7 +45,7 @@ gutter reads as a document, not a console. The window measure stays `94ch`.
 
 ---
 
-## 2. Palette (13 colours, ANSI/neofetch style)
+## 2. Palette (14 colours, ANSI/neofetch style)
 
 The page chrome is green and white. Accents are **only** for semantic
 session/status data — never borders, page furniture, or decorative headings.
@@ -62,11 +66,15 @@ No colored backgrounds except reverse video for selection.
 | `--dp-color-orange` | `#ff875f` | VO2 / Z5 |
 | `--dp-color-magenta` | `#d787ff` | Speed / strides |
 | `--dp-color-red` | `#ff5f5f` | Race / test / skipped |
+| `--dp-color-relief` | `#143014` | Contour texture only. Never text, rules, or fills. |
 
 No `color-mix`, no `rgba`, no gradients, no second hue. `transparent` is the only
 other value used. Frames, buttons, and inputs share `--dp-color-rule` through
 `--dp-control-border`. The rule clears WCAG 1.4.11 against the ground (~4.9:1),
-so no fourteenth border colour was added.
+so no separate border colour was added.
+
+The texture must never get brighter than `--dp-color-relief`. If any text gets
+harder to read over it, darken the token; do not add backgrounds behind text.
 
 ### Session-kind mapping
 
@@ -98,16 +106,22 @@ only signal — every token carries a bracketed word or symbol plus a legend.
   (`--dp-typography-face: "TerminalPlex", monospace`), weights 400 and 500.
 - All text, controls, and numbers are monospaced. No second family, no serif, no
   sans fallback as a design choice.
+- The Latin subset has no `≤`, `≈`, or `→`, and the plan text uses them. Two
+  extra `@font-face` rules load IBM's own `Pi` subset (from the
+  `@ibm/plex-mono` package on jsDelivr) for exactly `U+2192, U+2248, U+2264`.
+  A new symbol outside both ranges needs adding here, or it falls back to
+  another mono.
 - Body `18px`, phone `clamp(16px, 4.2vw, 18px)`; labels `16px`; support text
-  `14px` (`--dp-typography-small`, used by nav labels at ≥900px, every meta line
-  and caption); headings `24px`; display `40px` (session title) with
+  `14px` (`--dp-typography-small`, used by nav labels below 640px and from
+  900px, every meta line and caption); headings `24px`; display `40px` (session title) with
   `--dp-typography-display-narrow: 32px` below 900px.
 - Leading: body/list `1.5` (`--dp-typography-list-leading: 27px`), display `1.2`
   (`1.25` narrow).
 - Emphasis comes from **weight, white, punctuation, and indentation** — not from
   a second font or oversized type.
-- Inputs are `16px` minimum so iOS does not zoom on focus. Nothing essential is
-  below `14px`.
+- Inputs are `16px` minimum so iOS does not zoom on focus. Readable text is never
+  below `14px`; only `aria-hidden` art may be smaller (the strip is `10px`, the
+  texture `12px`).
 
 ---
 
@@ -118,8 +132,12 @@ only signal — every token carries a bracketed word or symbol plus a legend.
 - Vertical rhythm: `9px` inset, `18px` compact row, `27px` row, `36px` compact
   section, `54px` section.
 - **Rules:** one hairline (`1px`) in `--dp-color-rule` separates commands, fact
-  rows, table rows, bar groups, and the menu. No card backgrounds, no shadows,
-  no gradients, no blur, no texture, no CRT curvature.
+  rows, table rows, bar groups, and the menu. The pane border closes a list, so
+  the first and last rows inside it draw no rule of their own. No card
+  backgrounds, no shadows, no gradients, no blur, no CRT curvature.
+- **Ground knockout:** panes are see-through, so the texture shows inside them.
+  The menu, terrain strip, pane titles, form fields, dialogs, and toast keep an
+  opaque ground.
 - **Shape:** `--dp-radius-control: 0`. Every field, button, cell, panel, and
   modal is square. No pills.
 - Layout measure: content `94ch` max, centered, inside one window frame.
@@ -131,19 +149,50 @@ only signal — every token carries a bracketed word or symbol plus a legend.
 
 ### Shell
 
+0. **Contour layer** — `pre.topo`, first in `<body>`, fixed behind the page and
+   sized to the largest viewport (`100lvh`), so a phone toolbar collapsing does
+   not resize or redraw it.
 1. **Title bar** — `tlog` sits on the top rule. The `h1` is `training log` with
-   a block cursor. Beside it, a 7×3 ASCII runner (`aria-hidden`). Under the
-   name: date (always today), week, and phase on their own lines. Not sticky.
-2. **Menu** — eight real targets in one `nav`:
-   `01 today  02 week  03 calendar  04 journal  05 progress  06 plan
-   07 paces  08 data`. Phone: two columns, four rows, each ≥44px. Dividers are
-   a 1px gap, not doubled borders. Desktop (≥900px): one sticky row, 14px
-   labels. Active view: reverse video plus `aria-current="page"`.
-   `paces` and `data` are real buttons that open their dialogs.
-3. **`main#app`** — the current view, built from panes.
+   a block cursor. Under it: date (always today), week (`11 / 42` inside the
+   plan, `week A` or `week B` outside it), and phase on their own lines. The
+   terrain strip is at the bottom on a phone, and at the right end of the title
+   row from 640px, so the header gets no taller there. Not sticky.
+2. **Menu** — eight real targets in one `nav`, each ≥44px:
+   `today week calendar journal progress plan paces data`. Phone (<640px): four
+   columns, two rows, centred `14px` names, numbers hidden. 640–899px: two
+   columns, four rows, numbered `01`–`08`. Desktop (≥900px): one sticky row,
+   numbered. Dividers are a 1px gap, not doubled borders, and a rule closes the
+   bottom. Active view: reverse video plus `aria-current="page"`. `paces` and
+   `data` are real buttons that open their dialogs.
+3. **`main#app`** — the current view, built from panes. A view may open with one
+   plain line (`.view-note`) aligned with pane content.
 4. **Status bar** — a real status line: ASCII spinner, `local` (logs stay in
    this browser), a `[data]` button, and one note about export and the
-   repeating-week fallback. No invented metrics.
+   repeating-week fallback. The spinner stays on the same line as `local`. No
+   invented metrics.
+
+### Terrain strip
+
+`pre.terrain`, four rows, one character per week in `PLAN.weeks` (42 now), so
+about 252×44px. Height is that week's `totalRunMin` scaled to 0–15:
+`floor(v / 4)` picks the row, `v % 4` picks the surface character from
+`_ . - '`, and `:` fills below. Down weeks read as dips.
+
+- Past weeks and the current week are `ink`; future weeks are `rule`.
+- The current week is `^` on the surface with `|` below, in `ink`.
+- The week being browsed is the same marker in `emphasis` (white). When it is
+  the current week, only the green marker shows.
+- Outside the plan there is no marker.
+- It never scrolls or shifts; that would put markers on the wrong weeks.
+- No `PLAN.weeks`: the element is removed and no space is held.
+
+### Contour texture
+
+Drawn by the second block in `js/app.js` from a fixed height function; it is
+decoration, not data, so it has no legend or caption. Characters are `/ \ | -`.
+Scrolling moves through the terrain in 14px steps. A tap raises a small hill
+that sinks back in under a second. It redraws only on scroll, tap, or a change
+of size, at most once per frame.
 
 ### Panes
 
@@ -165,7 +214,8 @@ Every section is:
 ### Output patterns in use
 
 - **Aligned fact rows** — `dt` 12ch (`10ch` at tablet) + value: session facts,
-  progress totals, footer directory.
+  progress totals. Below 540px, session facts put a short value beside a `10ch`
+  label and wrap a long one underneath; other fact rows stack.
 - **Numbered steps** — `01` gutter + instruction, for a session's warm-up /
   main set / cool-down.
 - **`-` line lists** — kettlebell sets.
@@ -177,15 +227,18 @@ Every section is:
   `store.logs` / `PLAN`:
   - **Bullet bar** — `[#####|...]`, 10 cells. Fill = value, `|` = target,
     dim dots = the rest. Used for completion / split / adherence and the
-    12-week volume rows (fill = logged, `|` = planned).
+    volume rows (fill = logged, `|` = planned). Volume shows up to 12 weeks,
+    starting no earlier than plan week 1 or the oldest log.
   - **Column plot** — `<pre class="chart">` with a 3ch axis, `|` spine, `+`
     origin, `---` baseline and one-character columns at 2-cell pitch. Week
     load uses filled columns whose character is the real status
-    (`# done`, `+ modified`, `! skipped`, `: planned`); the RPE trend uses
+    (`# done`, `+ modified`, `! skipped`, `= planned`); the RPE trend uses
     `dots: true` so each session is a single mark at its value.
   - **Figure wrapper** — `<figure>` + `figcaption` (window/units) + plot
     (`aria-hidden`) + one-line note (legend/summary). The caption and note are
     the text alternative.
+  - Legend notes wrap between keys, never between a symbol and its label
+    (`noteKeys()`).
   - Rules: zero baseline; round the scale up to a friendly minute step; no
     figure under three data points; ASCII glyphs only; one figure per idea.
 - **Tables with a figure column** — the phases table carries a load bullet per
@@ -197,7 +250,9 @@ Every section is:
 ## 6. Components
 
 - **Day navigator** — `[<]` date input `[>]`, weekday + week beneath, and a real
-  `[jump to today]` when off today.
+  `[jump to today]` when off today. The date input is at least 44px tall and
+  keeps the native picker icon unfiltered (`color-scheme: dark` already draws it
+  light).
 - **Session panel** — display-size white session title, then an aligned fact
   table: DATE, WEEK, TYPE (token + kind word), TIME, INTENSITY, PACE, STATUS.
   The masthead and the DATE row already say "today", so there is no kicker.
@@ -242,12 +297,15 @@ There is no icon system: functional glyphs are text (`[<]`, `[>]`, `[x]`, `[+]`,
 ## 7. Motion
 
 - **Cursor** blinks at `--dp-motion-cursor` (1.2s), discrete steps.
-- **Runner** in the title bar: four ASCII frames, 0.8s, `steps(1)`. Decorative,
-  `aria-hidden`. Glyphs stay in the loaded font (`o / | \ `), so a fallback
-  mono cannot shift the frame.
 - **Status spinner** `| / - \` on the status line, 1s, discrete steps. It is a
   liveness mark, not a metric.
-- `prefers-reduced-motion: reduce` freezes all three on their first frame.
+- **Terrain reveal:** once on load, left to right, 600ms in hard steps. After
+  that the strip is still; only the markers change, and only on a date change.
+- **Contour field:** moves only in answer to scroll or tap. Nothing runs while
+  the page is idle. No device tilt.
+- `prefers-reduced-motion: reduce`: cursor and spinner freeze, the strip appears
+  at once (the white marker still moves, because it is information), and the
+  texture is drawn once and ignores scroll and tap.
 - Nothing else moves: no rise, hover lift, modal pop, gradient shifts, typed-out
   logs, or invented output. Hover colour changes are 80ms and also stop.
 
@@ -263,8 +321,10 @@ There is no icon system: functional glyphs are text (`[<]`, `[>]`, `[x]`, `[+]`,
   `aria-label` on calendar cells (date, session, kind, status, RPE), `role="status"`
   on the toast, `aria-labelledby` on the dialog.
 - Focus is always visible (white outline). Dialogs trap Tab and restore focus.
-- ASCII art (wordmark, RPE chart) is `aria-hidden="true"`; the real text version
-  is adjacent or in the chart note.
+- ASCII art (terrain strip, contour field, charts) is `aria-hidden="true"`.
+  Charts have a text version in the caption or note; the strip's week is also in
+  the header as text; the texture carries no information.
+- The strip and texture take no pointer input of their own and add no tab stops.
 - Accents were checked for contrast against black; body green/white is well above
   4.5:1.
 - No information is hover-only.
@@ -281,14 +341,18 @@ There is no icon system: functional glyphs are text (`[<]`, `[>]`, `[x]`, `[+]`,
 ## 9. Anti-patterns — do not do
 
 - Fake shell prompts, commands, logs, file paths, flags, statuses, or metrics.
-- Gradients, glow, gloss, backdrop blur, textures, CRT curvature, scan lines, glitch.
+- Gradients, glow, gloss, backdrop blur, CRT curvature, scan lines, glitch.
+- Textures other than the contour field, or a second background effect.
+- `rgba` or opacity-dimmed text.
+- Art that looks like a chart but is not drawn from `PLAN` or saved logs.
+- An animated mascot or decorative figure.
 - Box-drawing or braille glyphs as chrome. They are outside the webfont subset
   and fall back to a different mono, which is how a TUI starts to look rough.
 - Rounded cards, pills, chips with backgrounds, colored page furniture.
 - A second frame inside a pane (nested boxes).
 - Lucide/SVG icon sets, emoji icons, mixed families.
 - Colour as the only signal; accent colour on borders or headings.
-- Animating typing, layout, or invented output.
+- Animating typing, layout, or invented output. Idle animation in the texture.
 - Horizontal scrolling at any width; ASCII that doesn't fit 320px.
 - Tables that require sideways scrolling on a phone.
 
@@ -299,8 +363,8 @@ There is no icon system: functional glyphs are text (`[<]`, `[>]`, `[x]`, `[+]`,
 | File | Owns |
 |------|------|
 | `css/styles.css` | Tokens, `@font-face`, commands, components, motion, reduced motion. **Start here.** |
-| `index.html` | Wordmark, masthead, menu, footer, dialog shell, toast, theme colour. |
-| `js/app.js` | View markup helpers (`section`, `facts`, `table`, `kindToken`) and the chart vocabulary (`barModel`, `barMarkup`, `columnChart`, `figure`); the wordmark is static in HTML. |
+| `index.html` | Contour and strip elements, wordmark, masthead, menu, footer, dialog shell, toast, theme colour. |
+| `js/app.js` | View markup helpers (`section`, `facts`, `table`, `kindToken`) and the chart vocabulary (`barModel`, `barMarkup`, `columnChart`, `figure`), the header and terrain strip (`renderHeader`, `renderTerrain`), and the contour field; the wordmark is static in HTML. |
 
 **Workflow for a visual change:** edit the token in `css/styles.css`; every
 component follows. Update the tables above if a token value changes. Re-check
@@ -351,3 +415,12 @@ the page loaded inside a fixed-width iframe (or device emulation).
   (`#3f8f3f`). ASCII runner plus status spinner; both freeze under reduced
   motion. Header week and phase are separate lines so the plan name no longer
   breaks as `12-plan`.
+- **2026-12-15** — Finish pass. Removed the animated title-bar figure. Added the terrain
+  strip (weekly plan volume, current and browsed week) and the ASCII contour
+  texture with one new token, `--dp-color-relief`: the two exceptions to
+  "nothing else moves" and "no textures". Phone menu is now 4×2 without numbers.
+  Loaded `≤ ≈ →` from IBM Plex's Pi subset. Fixed the progress caption, the
+  menu's missing bottom rule, the date field at 320px, doubled rules, the
+  spinner's own line, and legends splitting symbol from label. `WEEK n / 42` in
+  the header, one-line short session facts on phones, `=` for planned load,
+  volume from plan week 1, tighter empty journal.
